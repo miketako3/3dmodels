@@ -31,30 +31,29 @@ from cad import model
 PLA_FDM = plastics.pla(process=fdm(layer_height_mm=0.2))
 
 SCAN_WIDTH = 124.0
-SCAN_BASE_T = 6.0
-SCAN_DECK_T = 6.0
-SCAN_CLEAR_H = 158.5
+SCAN_BASE_T = 5.0
+SCAN_DECK_T = 5.0
+SCAN_CLEAR_H = 163.0
 SCAN_TOTAL_H = SCAN_BASE_T + SCAN_CLEAR_H + SCAN_DECK_T
-SCAN_SPINE_T = 10.0
+SCAN_SPINE_T = 9.0
 SCAN_DECK_D = 122.0
 SCAN_CAM_WIN_W = 64.0
 SCAN_CAM_WIN_D = 72.0
 SCAN_TOP_GUSSET = 22.0
-SCAN_DECK_RAIL_H = 3.5
+SCAN_DECK_RAIL_H = 3.0
 SCAN_DECK_RAIL_T = 3.2
 
 CHUTE_CARD_W = 69.5
 CHUTE_CARD_D = 94.5
 CHUTE_SIDE_WALL_MIN = 4.0
-CHUTE_WELL_Y0 = SCAN_SPINE_T + 22.0
+CHUTE_WELL_Y0 = SCAN_SPINE_T + 19.0
 CHUTE_WELL_Y1 = CHUTE_WELL_Y0 + CHUTE_CARD_D
-CHUTE_FRONT_SLIDE_LEN = 45.5
+CHUTE_FRONT_SLIDE_LEN = 53.5
 CHUTE_TOTAL_D = CHUTE_WELL_Y1 + CHUTE_FRONT_SLIDE_LEN
-CHUTE_BACK_RAMP_Z = 32.0
-CHUTE_FRONT_SLIDE_TOP_Z = 50.0
-CHUTE_SIDE_FUNNEL_BOT_Z = 22.0
+CHUTE_BACK_RAMP_Z = 24.0
+CHUTE_FRONT_SLIDE_TOP_Z = 60.0
 CHUTE_SIDE_FUNNEL_TOP_Z = CHUTE_FRONT_SLIDE_TOP_Z
-CHUTE_FLOOR_TILT_Z = 4.5
+CHUTE_FLOOR_TILT_Z = 3.5
 
 SORT_LEAN_DEG = 22.0
 SORT_TAN = math.tan(math.radians(SORT_LEAN_DEG))
@@ -142,20 +141,6 @@ def _build_monolithic_chute_stand_upright() -> bd.Part:
 
         with bd.Locations((0.0, SCAN_DECK_RAIL_T / 2.0, z_deck_top + SCAN_DECK_RAIL_H / 2.0)):
             bd.Box(SCAN_WIDTH, SCAN_DECK_RAIL_T, SCAN_DECK_RAIL_H)
-
-        grab_y_bot = CHUTE_WELL_Y0 + 18.0
-        grab_z_bot = z_floor_front + 2.0
-        grab_flat_y = 22.0
-        grab_diag = CHUTE_FRONT_SLIDE_TOP_Z + 4.0 - grab_z_bot
-        with bd.BuildSketch(bd.Plane.YZ.offset(-hw - 2.0)):
-            bd.Polygon(
-                (grab_y_bot, grab_z_bot),
-                (grab_y_bot + grab_flat_y, grab_z_bot),
-                (grab_y_bot + grab_flat_y + grab_diag, grab_z_bot + grab_diag),
-                (grab_y_bot, grab_z_bot + grab_diag),
-                align=None,
-            )
-        bd.extrude(amount=SCAN_WIDTH + 4.0, mode=bd.Mode.SUBTRACT)
 
     return bp.part
 
@@ -354,13 +339,13 @@ def studio_kit_fit_assembly():
 
     well_cy = (CHUTE_WELL_Y0 + CHUTE_WELL_Y1) / 2.0
     tilt_deg = math.degrees(math.atan2(CHUTE_FLOOR_TILT_Z, CHUTE_CARD_D))
-    card_stack = bd.Box(67.0, 92.0, 14.0)
+    card_stack = bd.Box(67.0, 92.0, 32.0)
     card_stack = (
-        bd.Location((0.0, well_cy, SCAN_BASE_T + CHUTE_FLOOR_TILT_Z / 2.0 + 7.6))
+        bd.Location((0.0, well_cy, SCAN_BASE_T + CHUTE_FLOOR_TILT_Z / 2.0 + 16.8))
         * bd.Rotation(tilt_deg, 0.0, 0.0)
         * card_stack
     )
-    card_stack.label = "test_card_stack_67x92"
+    card_stack.label = "test_108_card_box_stack"
     card_stack.color = "#e02060"
 
     return bd.Compound(children=[stand_up, iphone, card_stack])
