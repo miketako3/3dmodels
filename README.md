@@ -2,22 +2,23 @@
 
 Personal collection of parametric 3D-printable models (primarily designed for **Bambu Lab A1 mini**, 180 × 180 × 180 mm).
 
-Each model lives in its own directory under `models/` with source CAD code (`src/`), ready-to-slice exports (`exports/`), preview images (`images/`), and printing instructions (`README.md`). Ready-to-print `.gcode.3mf` slices are attached to GitHub Releases to keep git history lightweight.
+Every model is verified with automated cross-section audits, **0-error / 0-warning** FDM DFM checks (unless explicitly noted), and virtual real-item fit interference checks. Ready-to-print `.gcode.3mf` slices are attached to GitHub Releases.
 
 ## Models
 
 | Model | Printer Target | Supports | Summary |
 | --- | --- | --- | --- |
-| [tcg-14slot-stepped-rack-a1m](models/tcg-14slot-stepped-rack-a1m/) | Bambu Lab A1 mini | None | 14-slot (2×7) stepped TCG card inventory rack (`A1`–`B7` labels, zero-groove smooth walls, flat back). |
-| [tcg-inspection-scan-tray-a1m](models/tcg-inspection-scan-tray-a1m/) | Bambu Lab A1 mini | None | Dual-purpose single-card Vision scan jig (`68×93 mm`) + order double-check / evidence tray (`89×112 mm`). |
-| [tcg-packing-supply-dispenser-a1m](models/tcg-packing-supply-dispenser-a1m/) | Bambu Lab A1 mini | None | 4-compartment stepped open-front dispenser for sleeves (`SLV`), top loaders (`TOP`), OPP/stiffeners, and envelopes. |
+| [tcg-14slot-stepped-rack-a1m](models/tcg-14slot-stepped-rack-a1m/) | Bambu Lab A1 mini | None | 14-slot (2×7) stepped TCG inventory rack (`A1`–`B7` labels, zero-groove smooth walls, flat back). |
+| [tcg-phone-scan-stand-a1m](models/tcg-phone-scan-stand-a1m/) | Bambu Lab A1 mini | None | Monolithic 1-piece overhead iPhone card scanning stand (158 mm focal clearance, 3-sided open lighting, aligned open-front card jig). |
+| [tcg-post-scan-sort-tray-a1m](models/tcg-post-scan-sort-tray-a1m/) | Bambu Lab A1 mini | None | 4-slot (`HR` / `NM` / `OV` / `NG`) zero-step 22° slanted sorting tray (`96 mm` wide, fits portrait & horizontal cards). |
+| [tcg-photo-display-stands-a1m](models/tcg-photo-display-stands-a1m/) | Bambu Lab A1 mini | None | Single-plate photo/X display kit: 1× Triple showcase bar + 2× Single stands (15° anti-glare, low 4.5 mm lip, fits bare/sleeved/top loaders). |
 
 ## Repository Conventions
 
 ```text
 models/<model-slug>/
-├── README.md     # Dimensions, capacity, slicer settings, rebuild commands
-├── src/          # Parametric CAD source (e.g. build123d Python)
+├── README.md     # Dimensions, capacity, slicer settings, verification summary
+├── src/          # Parametric CAD source (build123d Python) + verification script
 ├── exports/      # .3mf, .stl, .step
-└── images/       # Preview renders / photos
+└── images/       # Multi-angle renders / photos
 ```
