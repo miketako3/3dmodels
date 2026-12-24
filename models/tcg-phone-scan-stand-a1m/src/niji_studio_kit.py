@@ -56,10 +56,12 @@ CHUTE_WELL_Y1 = CHUTE_WELL_Y0 + CHUTE_CARD_D
 CHUTE_FRONT_RIM_T = 3.2
 CHUTE_FRONT_SLIDE_LEN = 56.3
 CHUTE_TOTAL_D = CHUTE_WELL_Y1 + CHUTE_FRONT_SLIDE_LEN + CHUTE_FRONT_RIM_T
-CHUTE_FRONT_SLIDE_TOP_Z = 64.0
-CHUTE_SIDE_FUNNEL_TOP_Z = CHUTE_FRONT_SLIDE_TOP_Z
+CHUTE_FLOOR_TILT_Z = 1.5
+CHUTE_FRONT_LIP_Z = 38.0
+CHUTE_FRONT_SLIDE_TOP_Z = 76.0
+CHUTE_SIDE_FUNNEL_TOP_Z = 82.0
 CHUTE_BACK_VERT_TOP_Z = CHUTE_SIDE_FUNNEL_TOP_Z - CHUTE_BACK_FUNNEL_LEN
-CHUTE_FLOOR_TILT_Z = 4.5
+CHUTE_VSTOP_DEPTH = 36.0
 CHUTE_LEFT_RIM_T = 3.2
 CHUTE_RIGHT_FUNNEL_DX = 18.0
 CHUTE_RIGHT_RIM_T = 4.0
@@ -125,6 +127,7 @@ def _build_monolithic_chute_stand_upright() -> bd.Part:
         (CHUTE_TOTAL_D, 0.0),
         (CHUTE_TOTAL_D, CHUTE_FRONT_SLIDE_TOP_Z),
         (CHUTE_TOTAL_D - CHUTE_FRONT_RIM_T, CHUTE_FRONT_SLIDE_TOP_Z),
+        (CHUTE_WELL_Y1, CHUTE_FRONT_LIP_Z),
         (CHUTE_WELL_Y1, z_floor_front),
         (CHUTE_WELL_Y0, z_floor_back),
         (CHUTE_WELL_Y0, CHUTE_BACK_VERT_TOP_Z),
@@ -171,6 +174,17 @@ def _build_monolithic_chute_stand_upright() -> bd.Part:
         with bd.BuildSketch(bd.Plane.XZ.offset(-SCAN_SPINE_T)):
             bd.Polygon(*right_pts, align=None)
         bd.extrude(amount=-(CHUTE_TOTAL_D - SCAN_SPINE_T))
+
+        with bd.BuildSketch(bd.Plane.XY.offset(z_floor_front)):
+            bd.Polygon(
+                (x_well_l, CHUTE_WELL_Y1 - 1.0),
+                (x_well_r, CHUTE_WELL_Y1 - 1.0),
+                (x_well_r, CHUTE_WELL_Y1),
+                (CHUTE_CX, CHUTE_WELL_Y1 + CHUTE_VSTOP_DEPTH),
+                (x_well_l, CHUTE_WELL_Y1),
+                align=None,
+            )
+        bd.extrude(amount=CHUTE_SIDE_FUNNEL_TOP_Z + 10.0, mode=bd.Mode.SUBTRACT)
 
         win_hw = SCAN_CAM_WIN_W / 2.0
         arch_apex_y = SCAN_CAM_WIN_Y1 + win_hw
@@ -390,13 +404,13 @@ def studio_kit_fit_assembly():
 
     well_cy = (CHUTE_WELL_Y0 + CHUTE_WELL_Y1) / 2.0
     tilt_deg = math.degrees(math.atan2(CHUTE_FLOOR_TILT_Z, CHUTE_CARD_D))
-    card_stack = bd.Box(67.0, 92.0, 32.0)
+    card_stack = bd.Box(67.0, 92.0, 30.0)
     card_stack = (
-        bd.Location((CHUTE_CX, well_cy, SCAN_BASE_T + CHUTE_FLOOR_TILT_Z / 2.0 + 16.8))
+        bd.Location((CHUTE_CX, well_cy, SCAN_BASE_T + CHUTE_FLOOR_TILT_Z / 2.0 + 15.8))
         * bd.Rotation(tilt_deg, 0.0, 0.0)
         * card_stack
     )
-    card_stack.label = "test_108_card_box_stack"
+    card_stack.label = "test_100_card_box_stack"
     card_stack.color = "#e02060"
 
     return bd.Compound(children=[stand_up, iphone, card_stack])

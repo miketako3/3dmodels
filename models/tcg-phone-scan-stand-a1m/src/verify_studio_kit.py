@@ -29,8 +29,11 @@ well_cy = (m.CHUTE_WELL_Y0 + m.CHUTE_WELL_Y1) / 2.0
 front_flat_y = m.SCAN_DECK_D - m.SCAN_DECK_LIP_T - m.SCAN_DECK_LIP_H
 front_bridge = m.SCAN_DECK_D - (m.SCAN_CAM_WIN_Y1 + m.SCAN_CAM_WIN_W / 2.0)
 slide_dy = (m.CHUTE_TOTAL_D - m.CHUTE_FRONT_RIM_T) - m.CHUTE_WELL_Y1
-slide_dz = m.CHUTE_FRONT_SLIDE_TOP_Z - (m.SCAN_BASE_T + m.CHUTE_FLOOR_TILT_Z)
+slide_dz = m.CHUTE_FRONT_SLIDE_TOP_Z - m.CHUTE_FRONT_LIP_Z
 slide_overhang_angle = math.degrees(math.atan2(slide_dy, slide_dz))
+slide_desktop_angle = math.degrees(math.atan2(slide_dz, slide_dy))
+vstop_print_angle = math.degrees(math.atan2(m.CHUTE_VSTOP_DEPTH, m.CHUTE_CARD_W / 2.0))
+stack_clear_h = m.CHUTE_FRONT_LIP_Z - (m.SCAN_BASE_T + m.CHUTE_FLOOR_TILT_Z)
 
 gusset_end_y = m.SCAN_SPINE_T + m.SCAN_TOP_GUSSET
 win_x0 = m.SCAN_CAM_WIN_CX - m.SCAN_CAM_WIN_W / 2.0
@@ -40,13 +43,18 @@ print(
     f"[chute audit] mouth_w={mouth_w:.1f}mm (left_dx={left_dx:.2f}, right_dx={m.CHUTE_RIGHT_FUNNEL_DX:.1f}), "
     f"x_chute_r={x_chute_r:.2f}, well_cy={well_cy:.2f}, front_flat_y={front_flat_y:.1f}, "
     f"front_bridge={front_bridge:.1f}mm, left_beam={left_beam_w:.1f}mm, gusset_end_y={gusset_end_y:.1f}mm, "
-    f"slide_print_angle={slide_overhang_angle:.1f}deg"
+    f"stack_clear_h={stack_clear_h:.1f}mm (lip_z={m.CHUTE_FRONT_LIP_Z:.1f}), "
+    f"slide_desktop={slide_desktop_angle:.1f}deg, slide_print={slide_overhang_angle:.1f}deg, "
+    f"vstop_print={vstop_print_angle:.1f}deg"
 )
 assert left_dx >= 6.5, f"Left funnel bevel too narrow: {left_dx}"
 assert left_beam_w >= 9.0, f"Left deck beam too narrow: {left_beam_w}"
 assert gusset_end_y <= m.SCAN_CAM_WIN_Y0, f"Gusset protrudes into camera window: {gusset_end_y} > {m.SCAN_CAM_WIN_Y0}"
 assert front_bridge >= 12.0, f"Front deck bridge too narrow: {front_bridge}"
+assert stack_clear_h >= 30.0, f"Stack clearance below elevated slide lip too low: {stack_clear_h}"
+assert slide_desktop_angle >= 30.0, f"Slide too shallow for smooth card glide: {slide_desktop_angle}"
 assert slide_overhang_angle >= 45.0, f"Front slide overhang below 45 deg: {slide_overhang_angle}"
+assert vstop_print_angle >= 45.0, f"V-stop front wall print angle below 45 deg: {vstop_print_angle}"
 
 promax_w, promax_d = 170.0, 85.0
 promax_x0 = -promax_w / 2.0
