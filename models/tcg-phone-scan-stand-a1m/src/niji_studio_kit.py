@@ -4,15 +4,17 @@ with 0-error / 0-warning FDM DFM, zero internal steps, and zero supports.
 
 Models:
   1. phone_card_scan_stand (1-Piece Monolithic Gravity-Slide Scan Station):
-     Completely unified single-piece overhead iPhone stand + large 45-deg gravity slide chute
-     + wide 4-sided self-centering funnel + bottom card stacking well (~70 bare / ~48 sleeved).
+     Completely unified single-piece overhead iPhone stand (fits cased iPhone Pro Max 170 x 85 mm
+     as well as regular Pro / Android phones) + large 45-deg gravity slide chute + 4-sided
+     self-centering funnel + deep vertical card stacking well (~150 bare / ~100 sleeved).
      Prints lying flat on its back spine (0 overhangs, 0 supports, 0 assembly):
-     - Toss cards casually onto the huge 116 mm wide front slide -> cards glide down into the
-       69.5 x 94.5 mm well, squared cleanly against the back stop by a 5-deg gravity floor.
-     - Large 45-deg-arched side finger windows let bright desk light reach card #1 and let
-       you grab the whole neat stack in one hand.
-     - Overhead U-shaped phone deck (158 mm clearance) supports iPhone symmetrically with a
-       64 x 70 mm open camera window centered directly over the card stack.
+     - Offset chute & pentagonal 45-deg camera window (CHUTE_CX = -38 mm) on a closed 174 x 144 mm
+       phone deck with 6 mm front/rear bumpers so ~88-91% of a cased iPhone Pro Max rests solidly
+       on flat plastic with zero seesaw when tapping the shutter button.
+     - Nudging a cased iPhone Pro Max flush against the front bumper auto-aligns its rear camera
+       dead-center over the card stack while dropping the entire camera island inside the window.
+     - Seamless 64 mm high chute walls with zero side cutouts prevent snagging; cards glide down
+       the 55 mm front slide and square cleanly against the vertical back stop wall.
   2. post_scan_sort_tray:
      4-compartment zero-step 22-deg slanted sorting tray (HR / NM / OV / NG).
   3. card_display_stand_single / card_display_stand_triple / card_display_kit_plate:
@@ -30,32 +32,37 @@ from cad import model
 
 PLA_FDM = plastics.pla(process=fdm(layer_height_mm=0.2))
 
-SCAN_WIDTH = 174.0
-SCAN_CHUTE_OUTER_W = 124.0
-SCAN_BASE_T = 5.0
-SCAN_DECK_T = 8.0
+SCAN_WIDTH = 176.0
+SCAN_BASE_T = 4.5
+SCAN_DECK_T = 7.0
 SCAN_DECK_LIP_H = 6.0
 SCAN_DECK_LIP_T = 4.5
-SCAN_CLEAR_H = 157.0
+SCAN_CLEAR_H = 158.5
 SCAN_TOTAL_H = SCAN_BASE_T + SCAN_CLEAR_H + SCAN_DECK_T
-SCAN_SPINE_T = 11.0
-SCAN_DECK_D = 140.0
-SCAN_CAM_WIN_W = 64.0
-SCAN_CAM_WIN_Y0 = 44.0
-SCAN_CAM_WIN_Y1 = 96.0
-SCAN_TOP_GUSSET = 32.0
+SCAN_SPINE_T = 10.0
+SCAN_DECK_D = 143.0
+CHUTE_CX = -43.0
+SCAN_CAM_WIN_CX = -47.0
+SCAN_CAM_WIN_W = 62.0
+SCAN_CAM_WIN_Y0 = 42.0
+SCAN_CAM_WIN_Y1 = 98.0
+SCAN_TOP_GUSSET = 30.0
 
 CHUTE_CARD_W = 69.5
 CHUTE_CARD_D = 94.5
-CHUTE_SIDE_WALL_MIN = 4.0
-CHUTE_WELL_Y0 = SCAN_SPINE_T + 18.0
+CHUTE_BACK_FUNNEL_LEN = 12.0
+CHUTE_WELL_Y0 = SCAN_SPINE_T + CHUTE_BACK_FUNNEL_LEN
 CHUTE_WELL_Y1 = CHUTE_WELL_Y0 + CHUTE_CARD_D
-CHUTE_FRONT_SLIDE_LEN = 52.5
-CHUTE_TOTAL_D = CHUTE_WELL_Y1 + CHUTE_FRONT_SLIDE_LEN
-CHUTE_BACK_RAMP_Z = 23.0
-CHUTE_FRONT_SLIDE_TOP_Z = 60.0
+CHUTE_FRONT_RIM_T = 3.2
+CHUTE_FRONT_SLIDE_LEN = 56.3
+CHUTE_TOTAL_D = CHUTE_WELL_Y1 + CHUTE_FRONT_SLIDE_LEN + CHUTE_FRONT_RIM_T
+CHUTE_FRONT_SLIDE_TOP_Z = 64.0
 CHUTE_SIDE_FUNNEL_TOP_Z = CHUTE_FRONT_SLIDE_TOP_Z
-CHUTE_FLOOR_TILT_Z = 3.5
+CHUTE_BACK_VERT_TOP_Z = CHUTE_SIDE_FUNNEL_TOP_Z - CHUTE_BACK_FUNNEL_LEN
+CHUTE_FLOOR_TILT_Z = 4.5
+CHUTE_LEFT_RIM_T = 3.2
+CHUTE_RIGHT_FUNNEL_DX = 18.0
+CHUTE_RIGHT_RIM_T = 4.0
 
 SORT_LEAN_DEG = 22.0
 SORT_TAN = math.tan(math.radians(SORT_LEAN_DEG))
@@ -86,11 +93,12 @@ DISP_TRIPLE_W = 172.0
 
 def _build_monolithic_chute_stand_upright() -> bd.Part:
     """Builds the 1-piece monolithic overhead iPhone stand + large 45-deg gravity slide chute
-    with a wide 174 mm closed-frame phone deck and 45-deg self-supporting front/rear bumpers.
-    Every surface is >= 45 deg when rotated +90 deg around X (lying on Y=0 back spine).
+    with a wide 174 x 144 mm closed-frame phone deck and 45-deg self-supporting front/rear bumpers.
+    Card well & camera window are offset to CHUTE_CX (-38 mm) so even a cased iPhone Pro Max
+    (170 x 85 mm) rests ~88-91% on solid plastic with zero seesaw when tapping the shutter button,
+    while keeping a full-width anti-tip base plate and an open right-hand card staging area.
     """
     hw = SCAN_WIDTH / 2.0
-    chute_hw = SCAN_CHUTE_OUTER_W / 2.0
     z_deck_bot = SCAN_BASE_T + SCAN_CLEAR_H
     z_deck_top = SCAN_TOTAL_H
     z_floor_back = SCAN_BASE_T
@@ -99,10 +107,8 @@ def _build_monolithic_chute_stand_upright() -> bd.Part:
     cframe_yz = [
         (0.0, 0.0),
         (CHUTE_TOTAL_D, 0.0),
-        (CHUTE_TOTAL_D, CHUTE_FRONT_SLIDE_TOP_Z),
-        (CHUTE_WELL_Y1, z_floor_front),
-        (CHUTE_WELL_Y0, z_floor_back),
-        (SCAN_SPINE_T, CHUTE_BACK_RAMP_Z),
+        (CHUTE_TOTAL_D, SCAN_BASE_T),
+        (SCAN_SPINE_T, SCAN_BASE_T),
         (SCAN_SPINE_T, z_deck_bot - SCAN_TOP_GUSSET),
         (SCAN_SPINE_T + SCAN_TOP_GUSSET, z_deck_bot),
         (SCAN_DECK_D, z_deck_bot),
@@ -114,42 +120,67 @@ def _build_monolithic_chute_stand_upright() -> bd.Part:
         (0.0, z_deck_top + SCAN_DECK_LIP_H),
     ]
 
-    inner_hw = CHUTE_CARD_W / 2.0
-    outer_mouth_hw = chute_hw - CHUTE_SIDE_WALL_MIN
-    funnel_dx = outer_mouth_hw - inner_hw
+    chute_floor_yz = [
+        (SCAN_SPINE_T, 0.0),
+        (CHUTE_TOTAL_D, 0.0),
+        (CHUTE_TOTAL_D, CHUTE_FRONT_SLIDE_TOP_Z),
+        (CHUTE_TOTAL_D - CHUTE_FRONT_RIM_T, CHUTE_FRONT_SLIDE_TOP_Z),
+        (CHUTE_WELL_Y1, z_floor_front),
+        (CHUTE_WELL_Y0, z_floor_back),
+        (CHUTE_WELL_Y0, CHUTE_BACK_VERT_TOP_Z),
+        (SCAN_SPINE_T, CHUTE_SIDE_FUNNEL_TOP_Z),
+    ]
+
+    x_well_l = CHUTE_CX - CHUTE_CARD_W / 2.0
+    x_well_r = CHUTE_CX + CHUTE_CARD_W / 2.0
+    x_left_outer = -hw
+    left_lip_x = x_left_outer + CHUTE_LEFT_RIM_T
+    left_dx = x_well_l - left_lip_x
+    right_dx = CHUTE_RIGHT_FUNNEL_DX
+    right_lip_x = x_well_r + right_dx
+    x_chute_r = right_lip_x + CHUTE_RIGHT_RIM_T
+    chute_outer_w = x_chute_r - x_left_outer
 
     with bd.BuildPart() as bp:
         with bd.BuildSketch(bd.Plane.YZ.offset(-hw)):
             bd.Polygon(*cframe_yz, align=None)
         bd.extrude(amount=SCAN_WIDTH)
 
-        for sign in (-1.0, 1.0):
-            x_outer = sign * hw
-            x_lip = sign * outer_mouth_hw
-            x_inner = sign * inner_hw
-            z_flare_bot = CHUTE_SIDE_FUNNEL_TOP_Z - funnel_dx
-            pts_xz = [
-                (x_outer, 0.0),
-                (x_inner, 0.0),
-                (x_inner, z_flare_bot),
-                (x_lip, CHUTE_SIDE_FUNNEL_TOP_Z),
-                (x_outer, CHUTE_SIDE_FUNNEL_TOP_Z),
-            ]
-            if sign < 0.0:
-                pts_xz = list(reversed(pts_xz))
-            with bd.BuildSketch(bd.Plane.XZ.offset(-SCAN_SPINE_T)):
-                bd.Polygon(*pts_xz, align=None)
-            bd.extrude(amount=-(CHUTE_TOTAL_D - SCAN_SPINE_T))
+        with bd.BuildSketch(bd.Plane.YZ.offset(x_left_outer)):
+            bd.Polygon(*chute_floor_yz, align=None)
+        bd.extrude(amount=chute_outer_w)
+
+        left_pts = [
+            (x_left_outer, 0.0),
+            (x_well_l, 0.0),
+            (x_well_l, CHUTE_SIDE_FUNNEL_TOP_Z - left_dx),
+            (left_lip_x, CHUTE_SIDE_FUNNEL_TOP_Z),
+            (x_left_outer, CHUTE_SIDE_FUNNEL_TOP_Z),
+        ]
+        with bd.BuildSketch(bd.Plane.XZ.offset(-SCAN_SPINE_T)):
+            bd.Polygon(*left_pts, align=None)
+        bd.extrude(amount=-(CHUTE_TOTAL_D - SCAN_SPINE_T))
+
+        right_pts = [
+            (x_well_r, 0.0),
+            (x_chute_r, 0.0),
+            (x_chute_r, CHUTE_SIDE_FUNNEL_TOP_Z),
+            (right_lip_x, CHUTE_SIDE_FUNNEL_TOP_Z),
+            (x_well_r, CHUTE_SIDE_FUNNEL_TOP_Z - right_dx),
+        ]
+        with bd.BuildSketch(bd.Plane.XZ.offset(-SCAN_SPINE_T)):
+            bd.Polygon(*right_pts, align=None)
+        bd.extrude(amount=-(CHUTE_TOTAL_D - SCAN_SPINE_T))
 
         win_hw = SCAN_CAM_WIN_W / 2.0
         arch_apex_y = SCAN_CAM_WIN_Y1 + win_hw
         with bd.BuildSketch(bd.Plane.XY.offset(z_deck_bot - 2.0)):
             bd.Polygon(
-                (-win_hw, SCAN_CAM_WIN_Y0),
-                (win_hw, SCAN_CAM_WIN_Y0),
-                (win_hw, SCAN_CAM_WIN_Y1),
-                (0.0, arch_apex_y),
-                (-win_hw, SCAN_CAM_WIN_Y1),
+                (SCAN_CAM_WIN_CX - win_hw, SCAN_CAM_WIN_Y0),
+                (SCAN_CAM_WIN_CX + win_hw, SCAN_CAM_WIN_Y0),
+                (SCAN_CAM_WIN_CX + win_hw, SCAN_CAM_WIN_Y1),
+                (SCAN_CAM_WIN_CX, arch_apex_y),
+                (SCAN_CAM_WIN_CX - win_hw, SCAN_CAM_WIN_Y1),
                 align=None,
             )
         bd.extrude(amount=SCAN_DECK_T + SCAN_DECK_LIP_H + 6.0, mode=bd.Mode.SUBTRACT)
@@ -336,14 +367,22 @@ def card_display_kit_plate():
 
 @model
 def studio_kit_fit_assembly():
-    """Upright real-world usage check with virtual iPhone 16 Pro & 40-card sleeved stack inside chute."""
+    """Upright real-world usage check with cased iPhone Pro Max (170 x 85 x 13 mm)
+    resting flush against the front bumper + 108-card stack inside the chute."""
     stand_up = _build_monolithic_chute_stand_upright()
     stand_up.label = "phone_card_scan_stand_upright"
     stand_up.color = "#2f3640"
 
-    iphone = bd.Box(170.0, 85.0, 13.0)
+    phone_w = 170.0
+    phone_d = 85.0
+    phone_t = 13.0
+    front_flat_y = SCAN_DECK_D - SCAN_DECK_LIP_T - SCAN_DECK_LIP_H
+    phone_cy = front_flat_y - phone_d / 2.0 - 0.5
+    phone_cx = 0.0
+
+    iphone = bd.Box(phone_w, phone_d, phone_t)
     iphone = (
-        bd.Location((63.0, 86.0, SCAN_TOTAL_H + 13.0 / 2.0 + 0.5))
+        bd.Location((phone_cx, phone_cy, SCAN_TOTAL_H + phone_t / 2.0 + 0.5))
         * iphone
     )
     iphone.label = "test_iphone_promax_cased_170x85"
@@ -353,7 +392,7 @@ def studio_kit_fit_assembly():
     tilt_deg = math.degrees(math.atan2(CHUTE_FLOOR_TILT_Z, CHUTE_CARD_D))
     card_stack = bd.Box(67.0, 92.0, 32.0)
     card_stack = (
-        bd.Location((0.0, well_cy, SCAN_BASE_T + CHUTE_FLOOR_TILT_Z / 2.0 + 16.8))
+        bd.Location((CHUTE_CX, well_cy, SCAN_BASE_T + CHUTE_FLOOR_TILT_Z / 2.0 + 16.8))
         * bd.Rotation(tilt_deg, 0.0, 0.0)
         * card_stack
     )

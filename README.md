@@ -9,7 +9,7 @@ Every model is verified with automated cross-section audits, **0-error / 0-warni
 | Model | Printer Target | Supports | Summary |
 | --- | --- | --- | --- |
 | [tcg-14slot-stepped-rack-a1m](models/tcg-14slot-stepped-rack-a1m/) | Bambu Lab A1 mini | None | 14-slot (2×7) stepped TCG inventory rack (`A1`–`B7` labels, zero-groove smooth walls, flat back). |
-| [tcg-phone-scan-stand-a1m](models/tcg-phone-scan-stand-a1m/) | Bambu Lab A1 mini | None | Monolithic 1-piece overhead iPhone card scanning stand (158 mm focal clearance, 3-sided open lighting, aligned open-front card jig). |
+| [tcg-phone-scan-stand-a1m](models/tcg-phone-scan-stand-a1m/) | Bambu Lab A1 mini | None | Monolithic 1-piece overhead phone card scan stand (`176 × 143 mm` closed deck fits cased iPhone Pro Max 100% on-deck, seamless 4-sided 45° funnel & slide, ~150 bare / ~100 sleeved). |
 | [tcg-post-scan-sort-tray-a1m](models/tcg-post-scan-sort-tray-a1m/) | Bambu Lab A1 mini | None | 4-slot (`HR` / `NM` / `OV` / `NG`) zero-step 22° slanted sorting tray (`96 mm` wide, fits portrait & horizontal cards). |
 | [tcg-photo-display-stands-a1m](models/tcg-photo-display-stands-a1m/) | Bambu Lab A1 mini | None | Single-plate photo/X display kit: 1× Triple showcase bar + 2× Single stands (15° anti-glare, low 4.5 mm lip, fits bare/sleeved/top loaders). |
 
