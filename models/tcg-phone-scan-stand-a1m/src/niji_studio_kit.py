@@ -30,27 +30,29 @@ from cad import model
 
 PLA_FDM = plastics.pla(process=fdm(layer_height_mm=0.2))
 
-SCAN_WIDTH = 124.0
+SCAN_WIDTH = 174.0
+SCAN_CHUTE_OUTER_W = 124.0
 SCAN_BASE_T = 5.0
-SCAN_DECK_T = 5.0
-SCAN_CLEAR_H = 163.0
+SCAN_DECK_T = 8.0
+SCAN_DECK_LIP_H = 6.0
+SCAN_DECK_LIP_T = 4.5
+SCAN_CLEAR_H = 157.0
 SCAN_TOTAL_H = SCAN_BASE_T + SCAN_CLEAR_H + SCAN_DECK_T
-SCAN_SPINE_T = 9.0
-SCAN_DECK_D = 122.0
+SCAN_SPINE_T = 11.0
+SCAN_DECK_D = 140.0
 SCAN_CAM_WIN_W = 64.0
-SCAN_CAM_WIN_D = 72.0
-SCAN_TOP_GUSSET = 22.0
-SCAN_DECK_RAIL_H = 3.0
-SCAN_DECK_RAIL_T = 3.2
+SCAN_CAM_WIN_Y0 = 44.0
+SCAN_CAM_WIN_Y1 = 96.0
+SCAN_TOP_GUSSET = 32.0
 
 CHUTE_CARD_W = 69.5
 CHUTE_CARD_D = 94.5
 CHUTE_SIDE_WALL_MIN = 4.0
-CHUTE_WELL_Y0 = SCAN_SPINE_T + 19.0
+CHUTE_WELL_Y0 = SCAN_SPINE_T + 18.0
 CHUTE_WELL_Y1 = CHUTE_WELL_Y0 + CHUTE_CARD_D
-CHUTE_FRONT_SLIDE_LEN = 53.5
+CHUTE_FRONT_SLIDE_LEN = 52.5
 CHUTE_TOTAL_D = CHUTE_WELL_Y1 + CHUTE_FRONT_SLIDE_LEN
-CHUTE_BACK_RAMP_Z = 24.0
+CHUTE_BACK_RAMP_Z = 23.0
 CHUTE_FRONT_SLIDE_TOP_Z = 60.0
 CHUTE_SIDE_FUNNEL_TOP_Z = CHUTE_FRONT_SLIDE_TOP_Z
 CHUTE_FLOOR_TILT_Z = 3.5
@@ -84,10 +86,11 @@ DISP_TRIPLE_W = 172.0
 
 def _build_monolithic_chute_stand_upright() -> bd.Part:
     """Builds the 1-piece monolithic overhead iPhone stand + large 45-deg gravity slide chute
-    in desktop upright coordinates (X centered around 0, Y=0 back spine to front, Z=0 base up).
-    Every surface is designed >= 45 deg when rotated +90 deg around X (lying on Y=0 back spine).
+    with a wide 174 mm closed-frame phone deck and 45-deg self-supporting front/rear bumpers.
+    Every surface is >= 45 deg when rotated +90 deg around X (lying on Y=0 back spine).
     """
     hw = SCAN_WIDTH / 2.0
+    chute_hw = SCAN_CHUTE_OUTER_W / 2.0
     z_deck_bot = SCAN_BASE_T + SCAN_CLEAR_H
     z_deck_top = SCAN_TOTAL_H
     z_floor_back = SCAN_BASE_T
@@ -103,14 +106,17 @@ def _build_monolithic_chute_stand_upright() -> bd.Part:
         (SCAN_SPINE_T, z_deck_bot - SCAN_TOP_GUSSET),
         (SCAN_SPINE_T + SCAN_TOP_GUSSET, z_deck_bot),
         (SCAN_DECK_D, z_deck_bot),
-        (SCAN_DECK_D, z_deck_top),
-        (0.0, z_deck_top),
+        (SCAN_DECK_D, z_deck_top + SCAN_DECK_LIP_H),
+        (SCAN_DECK_D - SCAN_DECK_LIP_T, z_deck_top + SCAN_DECK_LIP_H),
+        (SCAN_DECK_D - SCAN_DECK_LIP_T - SCAN_DECK_LIP_H, z_deck_top),
+        (SCAN_DECK_LIP_T, z_deck_top),
+        (SCAN_DECK_LIP_T, z_deck_top + SCAN_DECK_LIP_H),
+        (0.0, z_deck_top + SCAN_DECK_LIP_H),
     ]
 
     inner_hw = CHUTE_CARD_W / 2.0
-    outer_mouth_hw = hw - CHUTE_SIDE_WALL_MIN
+    outer_mouth_hw = chute_hw - CHUTE_SIDE_WALL_MIN
     funnel_dx = outer_mouth_hw - inner_hw
-    side_wall_h = CHUTE_FRONT_SLIDE_TOP_Z
 
     with bd.BuildPart() as bp:
         with bd.BuildSketch(bd.Plane.YZ.offset(-hw)):
@@ -135,12 +141,18 @@ def _build_monolithic_chute_stand_upright() -> bd.Part:
                 bd.Polygon(*pts_xz, align=None)
             bd.extrude(amount=-(CHUTE_TOTAL_D - SCAN_SPINE_T))
 
-        win_y0 = SCAN_DECK_D - SCAN_CAM_WIN_D
-        with bd.Locations((0.0, win_y0 + (SCAN_CAM_WIN_D + 4.0) / 2.0, z_deck_bot + SCAN_DECK_T / 2.0)):
-            bd.Box(SCAN_CAM_WIN_W, SCAN_CAM_WIN_D + 4.0, SCAN_DECK_T + 6.0, mode=bd.Mode.SUBTRACT)
-
-        with bd.Locations((0.0, SCAN_DECK_RAIL_T / 2.0, z_deck_top + SCAN_DECK_RAIL_H / 2.0)):
-            bd.Box(SCAN_WIDTH, SCAN_DECK_RAIL_T, SCAN_DECK_RAIL_H)
+        win_hw = SCAN_CAM_WIN_W / 2.0
+        arch_apex_y = SCAN_CAM_WIN_Y1 + win_hw
+        with bd.BuildSketch(bd.Plane.XY.offset(z_deck_bot - 2.0)):
+            bd.Polygon(
+                (-win_hw, SCAN_CAM_WIN_Y0),
+                (win_hw, SCAN_CAM_WIN_Y0),
+                (win_hw, SCAN_CAM_WIN_Y1),
+                (0.0, arch_apex_y),
+                (-win_hw, SCAN_CAM_WIN_Y1),
+                align=None,
+            )
+        bd.extrude(amount=SCAN_DECK_T + SCAN_DECK_LIP_H + 6.0, mode=bd.Mode.SUBTRACT)
 
     return bp.part
 
@@ -329,12 +341,12 @@ def studio_kit_fit_assembly():
     stand_up.label = "phone_card_scan_stand_upright"
     stand_up.color = "#2f3640"
 
-    iphone = bd.Box(149.6, 71.5, 8.25)
+    iphone = bd.Box(170.0, 85.0, 13.0)
     iphone = (
-        bd.Location((32.0, SCAN_SPINE_T + 56.0, SCAN_TOTAL_H + 8.25 / 2.0 + 0.5))
+        bd.Location((63.0, 86.0, SCAN_TOTAL_H + 13.0 / 2.0 + 0.5))
         * iphone
     )
-    iphone.label = "test_iphone_16_pro"
+    iphone.label = "test_iphone_promax_cased_170x85"
     iphone.color = "#7f8fa6"
 
     well_cy = (CHUTE_WELL_Y0 + CHUTE_WELL_Y1) / 2.0
