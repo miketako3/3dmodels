@@ -8,7 +8,9 @@ Each model lives in its own directory under `models/` with source CAD code (`src
 
 | Model | Printer Target | Supports | Summary |
 | --- | --- | --- | --- |
-| [tcg-14slot-stepped-rack-a1m](models/tcg-14slot-stepped-rack-a1m/) | Bambu Lab A1 mini | None | 14-slot (2×7) stepped TCG card inventory rack for standard 63×88 mm / sleeved 67×92 mm cards. Zero-groove smooth walls, flat back, embossed `A1`–`A7` / `B1`–`B7` labels. |
+| [tcg-14slot-stepped-rack-a1m](models/tcg-14slot-stepped-rack-a1m/) | Bambu Lab A1 mini | None | 14-slot (2×7) stepped TCG card inventory rack (`A1`–`B7` labels, zero-groove smooth walls, flat back). |
+| [tcg-inspection-scan-tray-a1m](models/tcg-inspection-scan-tray-a1m/) | Bambu Lab A1 mini | None | Dual-purpose single-card Vision scan jig (`68×93 mm`) + order double-check / evidence tray (`89×112 mm`). |
+| [tcg-packing-supply-dispenser-a1m](models/tcg-packing-supply-dispenser-a1m/) | Bambu Lab A1 mini | None | 4-compartment stepped open-front dispenser for sleeves (`SLV`), top loaders (`TOP`), OPP/stiffeners, and envelopes. |
 
 ## Repository Conventions
 
