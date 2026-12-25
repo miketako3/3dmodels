@@ -12,6 +12,7 @@ Every model is verified with automated cross-section audits, **0-error / 0-warni
 | [tcg-phone-scan-stand-a1m](models/tcg-phone-scan-stand-a1m/) | Bambu Lab A1 mini | None | Monolithic 1-piece overhead phone card scan stand (`176 × 143 mm` closed deck fits cased iPhone Pro Max 100% on-deck, seamless 4-sided 45° funnel & slide, ~150 bare / ~100 sleeved). |
 | [tcg-post-scan-sort-tray-a1m](models/tcg-post-scan-sort-tray-a1m/) | Bambu Lab A1 mini | None | 4-slot (`HR` / `NM` / `OV` / `NG`) zero-step 22° slanted sorting tray (`96 mm` wide, fits portrait & horizontal cards). |
 | [tcg-photo-display-stands-a1m](models/tcg-photo-display-stands-a1m/) | Bambu Lab A1 mini | None | Single-plate photo/X display kit: 1× Triple showcase bar + 2× Single stands (15° anti-glare, low 4.5 mm lip, fits bare/sleeved/top loaders). |
+| [tcg-auto-feeder-scanner-a1m](models/tcg-auto-feeder-scanner-a1m/) | Bambu Lab A1 mini | None | 1-servo motorized TCG card auto-feeder & cased iPhone Pro Max overhead scan station (Mault electronics subset: ESP32-S3 + PCA9685 + 1× 360° servo + 1× IR sensor, 2-plate zero-support print). |
 
 ## Repository Conventions
 
