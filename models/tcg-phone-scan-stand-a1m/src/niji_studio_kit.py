@@ -29,6 +29,7 @@ import build123d as bd
 from bd_materials import plastics
 from bd_materials.processes import fdm
 from cad import model
+from cad.build123d import animation
 
 PLA_FDM = plastics.pla(process=fdm(layer_height_mm=0.2))
 
@@ -416,6 +417,156 @@ def studio_kit_fit_assembly():
     return bd.Compound(children=[stand_up, iphone, card_stack])
 
 
+@model
+def phone_scan_stand_animation():
+    """Animated 3D GLB showcase showing a card sliding smoothly down the 34-deg elevated front
+    ramp right OVER the existing 100-card stack and settling cleanly under the iPhone Pro Max."""
+    stand_up = _build_monolithic_chute_stand_upright()
+    stand_up.label = "phone_card_scan_stand_upright"
+    stand_up.color = "#2f3640"
+
+    phone_w, phone_d, phone_t = 170.0, 85.0, 13.0
+    front_flat_y = SCAN_DECK_D - SCAN_DECK_LIP_T - SCAN_DECK_LIP_H
+    iphone = bd.Box(phone_w, phone_d, phone_t)
+    iphone = (
+        bd.Location((0.0, front_flat_y - phone_d / 2.0 - 0.5, SCAN_TOTAL_H + phone_t / 2.0 + 0.5))
+        * iphone
+    )
+    iphone.label = "test_iphone_promax_cased_170x85"
+    iphone.color = "#7f8fa6"
+
+    well_cy = (CHUTE_WELL_Y0 + CHUTE_WELL_Y1) / 2.0
+    tilt_deg = math.degrees(math.atan2(CHUTE_FLOOR_TILT_Z, CHUTE_CARD_D))
+    card_stack = bd.Box(67.0, 92.0, 29.0)
+    card_stack = (
+        bd.Location((CHUTE_CX, well_cy, SCAN_BASE_T + CHUTE_FLOOR_TILT_Z / 2.0 + 15.0))
+        * bd.Rotation(tilt_deg, 0.0, 0.0)
+        * card_stack
+    )
+    card_stack.label = "test_100_card_box_stack"
+    card_stack.color = "#e02060"
+
+    land_z = SCAN_BASE_T + CHUTE_FLOOR_TILT_Z / 2.0 + 30.2
+    sliding_card = bd.Box(63.0, 88.0, 0.8)
+    sliding_card = (
+        bd.Location((CHUTE_CX, well_cy, land_z))
+        * bd.Rotation(tilt_deg, 0.0, 0.0)
+        * sliding_card
+    )
+    sliding_card.label = "sliding_card"
+    sliding_card.color = "#feca57"
+
+    with bd.BuildPart() as bp_flash:
+        with bd.BuildSketch(bd.Plane.XY):
+            bd.Rectangle(67.0, 92.0)
+            bd.Rectangle(61.0, 86.0, mode=bd.Mode.SUBTRACT)
+        bd.extrude(amount=0.8)
+    scan_flash = (
+        bd.Location((CHUTE_CX, well_cy, land_z + 0.9))
+        * bd.Rotation(tilt_deg, 0.0, 0.0)
+        * bp_flash.part
+    )
+    scan_flash.label = "scan_flash_frame"
+    scan_flash.color = "#00d2d3"
+
+    with bd.BuildPart() as bp_lens:
+        with bd.BuildSketch(bd.Plane.XY):
+            bd.Circle(13.0)
+            bd.Circle(9.0, mode=bd.Mode.SUBTRACT)
+        bd.extrude(amount=1.4)
+    cam_ring = (
+        bd.Location((SCAN_CAM_WIN_CX, well_cy, SCAN_BASE_T + SCAN_CLEAR_H - 1.6))
+        * bp_lens.part
+    )
+    cam_ring.label = "camera_capture_ring"
+    cam_ring.color = "#00d2d3"
+
+    asm = bd.Compound(
+        children=[stand_up, iphone, card_stack, sliding_card, scan_flash, cam_ring]
+    )
+
+    slide_angle_rad = math.radians(34.0)
+    mid_angle_rad = math.radians(18.0)
+    low_angle_rad = math.radians(7.0)
+    q_slide = (math.sin(slide_angle_rad / 2.0), 0.0, 0.0, math.cos(slide_angle_rad / 2.0))
+    q_mid = (math.sin(mid_angle_rad / 2.0), 0.0, 0.0, math.cos(mid_angle_rad / 2.0))
+    q_low = (math.sin(low_angle_rad / 2.0), 0.0, 0.0, math.cos(low_angle_rad / 2.0))
+    q_flat = (0.0, 0.0, 0.0, 1.0)
+
+    clip = animation(asm, "slide_cycle", duration=2.8)
+    clip.channel(
+        "sliding_card",
+        path="translation",
+        keys=[
+            (0.00, (0.0, 98.75, 39.75)),
+            (0.12, (0.0, 98.75, 39.75)),
+            (0.48, (0.0, 82.25, 28.15)),
+            (0.85, (0.0, 44.75, 17.05)),
+            (1.15, (0.0, 12.75, 5.05)),
+            (1.35, (0.0, 0.0, 0.0)),
+            (2.45, (0.0, 0.0, 0.0)),
+            (2.65, (0.0, 98.75, 39.75)),
+            (2.80, (0.0, 98.75, 39.75)),
+        ],
+        interpolation="LINEAR",
+    )
+    clip.channel(
+        "sliding_card",
+        path="rotation",
+        keys=[
+            (0.00, q_slide),
+            (0.48, q_slide),
+            (0.85, q_mid),
+            (1.15, q_low),
+            (1.35, q_flat),
+            (2.45, q_flat),
+            (2.65, q_slide),
+            (2.80, q_slide),
+        ],
+        interpolation="LINEAR",
+    )
+    clip.channel(
+        "sliding_card",
+        path="scale",
+        keys=[
+            (0.00, 1.0),
+            (2.42, 1.0),
+            (2.46, 0.001),
+            (2.68, 0.001),
+            (2.72, 1.0),
+            (2.80, 1.0),
+        ],
+        interpolation="LINEAR",
+    )
+    clip.channel(
+        "scan_flash_frame",
+        path="scale",
+        keys=[
+            (0.00, 0.001),
+            (1.50, 0.001),
+            (1.56, 1.0),
+            (2.15, 1.0),
+            (2.22, 0.001),
+            (2.80, 0.001),
+        ],
+        interpolation="LINEAR",
+    )
+    clip.channel(
+        "camera_capture_ring",
+        path="scale",
+        keys=[
+            (0.00, 0.001),
+            (1.50, 0.001),
+            (1.56, 1.0),
+            (2.15, 1.0),
+            (2.22, 0.001),
+            (2.80, 0.001),
+        ],
+        interpolation="LINEAR",
+    )
+    return asm
+
+
 if __name__ == "__main__":
     phone_card_scan_stand()
     phone_card_scan_stand_upright()
@@ -424,3 +575,4 @@ if __name__ == "__main__":
     card_display_stand_triple()
     card_display_kit_plate()
     studio_kit_fit_assembly()
+    phone_scan_stand_animation()

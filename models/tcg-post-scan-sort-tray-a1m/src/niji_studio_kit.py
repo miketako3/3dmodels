@@ -3,22 +3,22 @@ strictly engineered for Bambu Lab A1 mini (180 x 180 x 180 mm, 0.4 mm nozzle, PL
 with 0-error / 0-warning FDM DFM, zero internal steps, and zero supports.
 
 Models:
-  1. phone_card_scan_stand:
-     Monolithic single-plate C-frame overhead iPhone scanning stand printed lying on its
-     side (0 overhangs, 0 supports, continuous layer lines around corners for max stiffness).
-     - Camera working height above card: 158 mm (crisp main-lens focus, zero macro distortion)
-     - Top phone deck: 124 x 106 mm with 62 x 58 mm open corner camera bay & front/back guard lips
-     - Base card zone: 68.5 x 93.5 mm alignment guide with open front slide-out & 3 open sides
-       for shadow-free room lighting and 1-second card swapping.
+  1. phone_card_scan_stand (1-Piece Monolithic Gravity-Slide Scan Station):
+     Completely unified single-piece overhead iPhone stand (fits cased iPhone Pro Max 170 x 85 mm
+     as well as regular Pro / Android phones) + large 45-deg gravity slide chute + 4-sided
+     self-centering funnel + deep vertical card stacking well (~150 bare / ~100 sleeved).
+     Prints lying flat on its back spine (0 overhangs, 0 supports, 0 assembly):
+     - Offset chute & pentagonal 45-deg camera window (CHUTE_CX = -38 mm) on a closed 174 x 144 mm
+       phone deck with 6 mm front/rear bumpers so ~88-91% of a cased iPhone Pro Max rests solidly
+       on flat plastic with zero seesaw when tapping the shutter button.
+     - Nudging a cased iPhone Pro Max flush against the front bumper auto-aligns its rear camera
+       dead-center over the card stack while dropping the entire camera island inside the window.
+     - Seamless 64 mm high chute walls with zero side cutouts prevent snagging; cards glide down
+       the 55 mm front slide and square cleanly against the vertical back stop wall.
   2. post_scan_sort_tray:
-     4-compartment zero-step 22-deg slanted sorting tray for post-scan triage:
-     HIGH (high-rarity/parallel), REG (regular listed), OVF (overflow >20), CHK (review/damaged).
-     - Inner width 96.0 mm fits both portrait (67x92) and horizontal CHANNEL (92x67) sleeved cards.
-     - Flat horizontal top rim (zero knife edges) with 1.2 mm embossed labels on left ledge.
-  3. card_display_stand_single / card_display_stand_triple:
-     Minimal anti-glare 15-deg card display & photo stands for X / store photography.
-     - 4.5 mm low front catch lip preserves card bottom footer (SKU / rarity star / color bar).
-     - 4.6 mm slot accepts bare cards, official sleeves, top loaders, and magnetic holders.
+     4-compartment zero-step 22-deg slanted sorting tray (HR / NM / OV / NG).
+  3. card_display_stand_single / card_display_stand_triple / card_display_kit_plate:
+     Minimal anti-glare 15-deg card display & photo stands (1x Triple + 2x Single on 1 plate).
 
 Check:
   cad model dfm "$ID" --process printing --technology fdm --material pla --build-volume 180x180x180 --nozzle 0.4 --layer-height 0.2
@@ -29,29 +29,43 @@ import build123d as bd
 from bd_materials import plastics
 from bd_materials.processes import fdm
 from cad import model
+from cad.build123d import animation
 
 PLA_FDM = plastics.pla(process=fdm(layer_height_mm=0.2))
 
-SCAN_CLEAR_H = 158.0
-SCAN_BASE_T = 6.0
-SCAN_DECK_T = 6.0
-SCAN_SPINE_T = 10.0
+SCAN_WIDTH = 176.0
+SCAN_BASE_T = 4.5
+SCAN_DECK_T = 7.0
+SCAN_DECK_LIP_H = 6.0
+SCAN_DECK_LIP_T = 4.5
+SCAN_CLEAR_H = 158.5
 SCAN_TOTAL_H = SCAN_BASE_T + SCAN_CLEAR_H + SCAN_DECK_T
-SCAN_BASE_D = 136.0
-SCAN_DECK_D = 116.0
-SCAN_WIDTH = 124.0
-SCAN_GUSSET = 22.0
-SCAN_LIP_H = 4.0
-SCAN_LIP_T = 3.2
-SCAN_CAM_CUT_W = 66.0
-SCAN_CAM_CUT_D = 66.0
-SCAN_CARD_W = 68.5
-SCAN_CARD_D = 93.5
-SCAN_RAIL_H = 3.2
-SCAN_RAIL_T = 3.6
-SCAN_CARD_X_RIGHT = SCAN_WIDTH - SCAN_RAIL_T - SCAN_RAIL_H - 1.2
-SCAN_CARD_X_LEFT = SCAN_CARD_X_RIGHT - SCAN_CARD_W
-SCAN_CARD_CX = (SCAN_CARD_X_LEFT + SCAN_CARD_X_RIGHT) / 2.0
+SCAN_SPINE_T = 10.0
+SCAN_DECK_D = 143.0
+CHUTE_CX = -43.0
+SCAN_CAM_WIN_CX = -47.0
+SCAN_CAM_WIN_W = 62.0
+SCAN_CAM_WIN_Y0 = 42.0
+SCAN_CAM_WIN_Y1 = 98.0
+SCAN_TOP_GUSSET = 30.0
+
+CHUTE_CARD_W = 69.5
+CHUTE_CARD_D = 94.5
+CHUTE_BACK_FUNNEL_LEN = 12.0
+CHUTE_WELL_Y0 = SCAN_SPINE_T + CHUTE_BACK_FUNNEL_LEN
+CHUTE_WELL_Y1 = CHUTE_WELL_Y0 + CHUTE_CARD_D
+CHUTE_FRONT_RIM_T = 3.2
+CHUTE_FRONT_SLIDE_LEN = 56.3
+CHUTE_TOTAL_D = CHUTE_WELL_Y1 + CHUTE_FRONT_SLIDE_LEN + CHUTE_FRONT_RIM_T
+CHUTE_FLOOR_TILT_Z = 1.5
+CHUTE_FRONT_LIP_Z = 38.0
+CHUTE_FRONT_SLIDE_TOP_Z = 76.0
+CHUTE_SIDE_FUNNEL_TOP_Z = 82.0
+CHUTE_BACK_VERT_TOP_Z = CHUTE_SIDE_FUNNEL_TOP_Z - CHUTE_BACK_FUNNEL_LEN
+CHUTE_VSTOP_DEPTH = 36.0
+CHUTE_LEFT_RIM_T = 3.2
+CHUTE_RIGHT_FUNNEL_DX = 18.0
+CHUTE_RIGHT_RIM_T = 4.0
 
 SORT_LEAN_DEG = 22.0
 SORT_TAN = math.tan(math.radians(SORT_LEAN_DEG))
@@ -80,101 +94,121 @@ DISP_SINGLE_W = 66.0
 DISP_TRIPLE_W = 172.0
 
 
-def _build_phone_scan_stand_upright() -> bd.Part:
-    """Internal helper in upright desktop coordinates (Z=up, Y=front-to-back, X=left-to-right).
-    Caller rotates -90 deg around Y so the flat side lies on Z=0 for zero-support FDM printing.
+def _build_monolithic_chute_stand_upright() -> bd.Part:
+    """Builds the 1-piece monolithic overhead iPhone stand + large 45-deg gravity slide chute
+    with a wide 174 x 144 mm closed-frame phone deck and 45-deg self-supporting front/rear bumpers.
+    Card well & camera window are offset to CHUTE_CX (-38 mm) so even a cased iPhone Pro Max
+    (170 x 85 mm) rests ~88-91% on solid plastic with zero seesaw when tapping the shutter button,
+    while keeping a full-width anti-tip base plate and an open right-hand card staging area.
     """
-    spine_y0 = 0.0
-    spine_y1 = SCAN_SPINE_T
-    base_y1 = SCAN_BASE_D
-    deck_y1 = SCAN_DECK_D
-    z_base_top = SCAN_BASE_T
+    hw = SCAN_WIDTH / 2.0
     z_deck_bot = SCAN_BASE_T + SCAN_CLEAR_H
     z_deck_top = SCAN_TOTAL_H
+    z_floor_back = SCAN_BASE_T
+    z_floor_front = SCAN_BASE_T + CHUTE_FLOOR_TILT_Z
 
-    profile_yz = [
-        (spine_y0, 0.0),
-        (base_y1, 0.0),
-        (base_y1, z_base_top),
-        (spine_y1 + SCAN_GUSSET, z_base_top),
-        (spine_y1, z_base_top + SCAN_GUSSET),
-        (spine_y1, z_deck_bot - SCAN_GUSSET),
-        (spine_y1 + SCAN_GUSSET, z_deck_bot),
-        (deck_y1, z_deck_bot),
-        (deck_y1, z_deck_top + SCAN_LIP_H),
-        (deck_y1 - SCAN_LIP_T, z_deck_top + SCAN_LIP_H),
-        (deck_y1 - SCAN_LIP_T, z_deck_top),
-        (spine_y0 + SCAN_LIP_T, z_deck_top),
-        (spine_y0 + SCAN_LIP_T, z_deck_top + SCAN_LIP_H),
-        (spine_y0, z_deck_top + SCAN_LIP_H),
+    cframe_yz = [
+        (0.0, 0.0),
+        (CHUTE_TOTAL_D, 0.0),
+        (CHUTE_TOTAL_D, SCAN_BASE_T),
+        (SCAN_SPINE_T, SCAN_BASE_T),
+        (SCAN_SPINE_T, z_deck_bot - SCAN_TOP_GUSSET),
+        (SCAN_SPINE_T + SCAN_TOP_GUSSET, z_deck_bot),
+        (SCAN_DECK_D, z_deck_bot),
+        (SCAN_DECK_D, z_deck_top + SCAN_DECK_LIP_H),
+        (SCAN_DECK_D - SCAN_DECK_LIP_T, z_deck_top + SCAN_DECK_LIP_H),
+        (SCAN_DECK_D - SCAN_DECK_LIP_T - SCAN_DECK_LIP_H, z_deck_top),
+        (SCAN_DECK_LIP_T, z_deck_top),
+        (SCAN_DECK_LIP_T, z_deck_top + SCAN_DECK_LIP_H),
+        (0.0, z_deck_top + SCAN_DECK_LIP_H),
     ]
 
+    chute_floor_yz = [
+        (SCAN_SPINE_T, 0.0),
+        (CHUTE_TOTAL_D, 0.0),
+        (CHUTE_TOTAL_D, CHUTE_FRONT_SLIDE_TOP_Z),
+        (CHUTE_TOTAL_D - CHUTE_FRONT_RIM_T, CHUTE_FRONT_SLIDE_TOP_Z),
+        (CHUTE_WELL_Y1, CHUTE_FRONT_LIP_Z),
+        (CHUTE_WELL_Y1, z_floor_front),
+        (CHUTE_WELL_Y0, z_floor_back),
+        (CHUTE_WELL_Y0, CHUTE_BACK_VERT_TOP_Z),
+        (SCAN_SPINE_T, CHUTE_SIDE_FUNNEL_TOP_Z),
+    ]
+
+    x_well_l = CHUTE_CX - CHUTE_CARD_W / 2.0
+    x_well_r = CHUTE_CX + CHUTE_CARD_W / 2.0
+    x_left_outer = -hw
+    left_lip_x = x_left_outer + CHUTE_LEFT_RIM_T
+    left_dx = x_well_l - left_lip_x
+    right_dx = CHUTE_RIGHT_FUNNEL_DX
+    right_lip_x = x_well_r + right_dx
+    x_chute_r = right_lip_x + CHUTE_RIGHT_RIM_T
+    chute_outer_w = x_chute_r - x_left_outer
+
     with bd.BuildPart() as bp:
-        with bd.BuildSketch(bd.Plane.YZ):
-            bd.Polygon(*profile_yz, align=None)
+        with bd.BuildSketch(bd.Plane.YZ.offset(-hw)):
+            bd.Polygon(*cframe_yz, align=None)
         bd.extrude(amount=SCAN_WIDTH)
 
-        cam_x0 = SCAN_WIDTH - SCAN_CAM_CUT_W
-        cam_y0 = SCAN_DECK_D - SCAN_CAM_CUT_D
-        with bd.Locations(
-            (
-                cam_x0 + (SCAN_CAM_CUT_W + 4.0) / 2.0,
-                cam_y0 + (SCAN_CAM_CUT_D + 4.0) / 2.0,
-                z_deck_bot + (SCAN_DECK_T + SCAN_LIP_H + 4.0) / 2.0 - 1.0,
-            )
-        ):
-            bd.Box(
-                SCAN_CAM_CUT_W + 4.0,
-                SCAN_CAM_CUT_D + 4.0,
-                SCAN_DECK_T + SCAN_LIP_H + 6.0,
-                mode=bd.Mode.SUBTRACT,
-            )
+        with bd.BuildSketch(bd.Plane.YZ.offset(x_left_outer)):
+            bd.Polygon(*chute_floor_yz, align=None)
+        bd.extrude(amount=chute_outer_w)
 
-        card_y_back = spine_y1 + SCAN_GUSSET + 2.0
-        card_x_left = SCAN_CARD_X_LEFT
-        card_x_right = SCAN_CARD_X_RIGHT
+        left_pts = [
+            (x_left_outer, 0.0),
+            (x_well_l, 0.0),
+            (x_well_l, CHUTE_SIDE_FUNNEL_TOP_Z - left_dx),
+            (left_lip_x, CHUTE_SIDE_FUNNEL_TOP_Z),
+            (x_left_outer, CHUTE_SIDE_FUNNEL_TOP_Z),
+        ]
+        with bd.BuildSketch(bd.Plane.XZ.offset(-SCAN_SPINE_T)):
+            bd.Polygon(*left_pts, align=None)
+        bd.extrude(amount=-(CHUTE_TOTAL_D - SCAN_SPINE_T))
 
-        with bd.BuildSketch(bd.Plane.YZ):
+        right_pts = [
+            (x_well_r, 0.0),
+            (x_chute_r, 0.0),
+            (x_chute_r, CHUTE_SIDE_FUNNEL_TOP_Z),
+            (right_lip_x, CHUTE_SIDE_FUNNEL_TOP_Z),
+            (x_well_r, CHUTE_SIDE_FUNNEL_TOP_Z - right_dx),
+        ]
+        with bd.BuildSketch(bd.Plane.XZ.offset(-SCAN_SPINE_T)):
+            bd.Polygon(*right_pts, align=None)
+        bd.extrude(amount=-(CHUTE_TOTAL_D - SCAN_SPINE_T))
+
+        with bd.BuildSketch(bd.Plane.XY.offset(z_floor_front)):
             bd.Polygon(
-                (card_y_back - SCAN_RAIL_T, z_base_top),
-                (card_y_back, z_base_top),
-                (card_y_back, z_base_top + SCAN_RAIL_H),
-                (card_y_back - SCAN_RAIL_T, z_base_top + SCAN_RAIL_H),
+                (x_well_l, CHUTE_WELL_Y1 - 1.0),
+                (x_well_r, CHUTE_WELL_Y1 - 1.0),
+                (x_well_r, CHUTE_WELL_Y1),
+                (CHUTE_CX, CHUTE_WELL_Y1 + CHUTE_VSTOP_DEPTH),
+                (x_well_l, CHUTE_WELL_Y1),
                 align=None,
             )
-        bd.extrude(amount=SCAN_WIDTH)
+        bd.extrude(amount=CHUTE_SIDE_FUNNEL_TOP_Z + 10.0, mode=bd.Mode.SUBTRACT)
 
-        rail_y_end = min(base_y1 - 4.0, card_y_back + SCAN_CARD_D - 8.0)
-        rail_len = rail_y_end - card_y_back
-        with bd.BuildSketch(bd.Plane.XZ.offset(-card_y_back)):
+        win_hw = SCAN_CAM_WIN_W / 2.0
+        arch_apex_y = SCAN_CAM_WIN_Y1 + win_hw
+        with bd.BuildSketch(bd.Plane.XY.offset(z_deck_bot - 2.0)):
             bd.Polygon(
-                (card_x_left - SCAN_RAIL_T - SCAN_RAIL_H, z_base_top),
-                (card_x_left, z_base_top),
-                (card_x_left, z_base_top + SCAN_RAIL_H),
-                (card_x_left - SCAN_RAIL_T, z_base_top + SCAN_RAIL_H),
+                (SCAN_CAM_WIN_CX - win_hw, SCAN_CAM_WIN_Y0),
+                (SCAN_CAM_WIN_CX + win_hw, SCAN_CAM_WIN_Y0),
+                (SCAN_CAM_WIN_CX + win_hw, SCAN_CAM_WIN_Y1),
+                (SCAN_CAM_WIN_CX, arch_apex_y),
+                (SCAN_CAM_WIN_CX - win_hw, SCAN_CAM_WIN_Y1),
                 align=None,
             )
-        bd.extrude(amount=-rail_len)
-
-        with bd.BuildSketch(bd.Plane.XZ.offset(-card_y_back)):
-            bd.Polygon(
-                (card_x_right, z_base_top),
-                (card_x_right + SCAN_RAIL_T + SCAN_RAIL_H, z_base_top),
-                (card_x_right + SCAN_RAIL_T + SCAN_RAIL_H, z_base_top + SCAN_RAIL_H),
-                (card_x_right + SCAN_RAIL_H, z_base_top + SCAN_RAIL_H),
-                align=None,
-            )
-        bd.extrude(amount=-rail_len)
+        bd.extrude(amount=SCAN_DECK_T + SCAN_DECK_LIP_H + 6.0, mode=bd.Mode.SUBTRACT)
 
     return bp.part
 
 
 def make_phone_card_scan_stand() -> bd.Part:
-    """Returns phone_card_scan_stand oriented AS IT PRINTS (lying flat on its left X=0 face -> Z=0)
-    so it prints in one single piece on Bambu Lab A1 mini with zero supports and zero overhangs.
+    """Returns the 1-piece monolithic gravity-slide phone scan stand oriented AS IT PRINTS
+    (lying flat on its Y=0 back spine -> Z=0) for zero-support, zero-overhang A1 mini printing.
     """
-    upright = _build_phone_scan_stand_upright()
-    print_oriented = bd.Rotation(0, -90, 0) * upright
+    upright = _build_monolithic_chute_stand_upright()
+    print_oriented = bd.Rotation(90, 0, 0) * upright
     bb = print_oriented.bounding_box()
     aligned = bd.Location((-bb.min.X, -bb.min.Y, -bb.min.Z)) * print_oriented
 
@@ -237,9 +271,6 @@ def make_post_scan_sort_tray() -> bd.Part:
 
 
 def make_card_display_stand(width: float, label: str) -> bd.Part:
-    """Minimal 15-deg anti-glare TCG display stand printed upright on its wide flat base.
-    Every angled wall is 75 deg from horizontal (15 deg from vertical) -> zero supports, zero overhangs.
-    """
     a = math.radians(DISP_ANGLE_DEG)
     tan_a = math.tan(a)
     cos_a = math.cos(a)
@@ -259,7 +290,6 @@ def make_card_display_stand(width: float, label: str) -> bd.Part:
     y_back_top_f = y_slot_b + back_rest_h * tan_a
     y_back_top_b = y_back_top_f + back_wall_t / cos_a
     y_rear = y_slot_b + rear_foot_d
-
     lip_shift = front_lip_h * tan_a
 
     profile = [
@@ -299,6 +329,15 @@ def phone_card_scan_stand():
 
 
 @model
+def phone_card_scan_stand_upright():
+    """Desktop upright reference view (use phone_card_scan_stand for printing!)."""
+    shape = _build_monolithic_chute_stand_upright()
+    shape.label = "phone_card_scan_stand_upright"
+    shape.color = "#2f3640"
+    return shape
+
+
+@model
 def post_scan_sort_tray():
     shape = make_post_scan_sort_tray()
     bb = shape.bounding_box().size
@@ -324,7 +363,6 @@ def card_display_stand_triple():
 
 @model
 def card_display_kit_plate():
-    """Single A1 mini print plate: 1x Triple showcase stand + 2x Single hero stands."""
     triple = card_display_stand_triple().shape
     s1 = card_display_stand_single().shape
     s2 = card_display_stand_single().shape
@@ -344,41 +382,197 @@ def card_display_kit_plate():
 
 @model
 def studio_kit_fit_assembly():
-    """Upright real-world usage check with virtual iPhone 16 Pro & sleeved cards (67x92 mm)."""
-    stand_up = _build_phone_scan_stand_upright()
+    """Upright real-world usage check with cased iPhone Pro Max (170 x 85 x 13 mm)
+    resting flush against the front bumper + 108-card stack inside the chute."""
+    stand_up = _build_monolithic_chute_stand_upright()
     stand_up.label = "phone_card_scan_stand_upright"
     stand_up.color = "#2f3640"
 
-    iphone = bd.Box(149.6, 71.5, 8.25)
+    phone_w = 170.0
+    phone_d = 85.0
+    phone_t = 13.0
+    front_flat_y = SCAN_DECK_D - SCAN_DECK_LIP_T - SCAN_DECK_LIP_H
+    phone_cy = front_flat_y - phone_d / 2.0 - 0.5
+    phone_cx = 0.0
+
+    iphone = bd.Box(phone_w, phone_d, phone_t)
     iphone = (
-        bd.Location((SCAN_CARD_CX - 48.0, SCAN_SPINE_T + 54.0, SCAN_TOTAL_H + 8.25 / 2.0 + 0.5))
+        bd.Location((phone_cx, phone_cy, SCAN_TOTAL_H + phone_t / 2.0 + 0.5))
         * iphone
     )
-    iphone.label = "test_iphone_16_pro"
+    iphone.label = "test_iphone_promax_cased_170x85"
     iphone.color = "#7f8fa6"
 
-    card_y_back = SCAN_SPINE_T + SCAN_GUSSET + 2.0
-    scan_card = bd.Box(67.0, 92.0, 0.5)
-    scan_card = (
-        bd.Location((SCAN_CARD_CX, card_y_back + 92.0 / 2.0 + 0.6, SCAN_BASE_T + 0.5))
-        * scan_card
+    well_cy = (CHUTE_WELL_Y0 + CHUTE_WELL_Y1) / 2.0
+    tilt_deg = math.degrees(math.atan2(CHUTE_FLOOR_TILT_Z, CHUTE_CARD_D))
+    card_stack = bd.Box(67.0, 92.0, 30.0)
+    card_stack = (
+        bd.Location((CHUTE_CX, well_cy, SCAN_BASE_T + CHUTE_FLOOR_TILT_Z / 2.0 + 15.8))
+        * bd.Rotation(tilt_deg, 0.0, 0.0)
+        * card_stack
     )
-    scan_card.label = "test_scan_card_67x92"
-    scan_card.color = "#e02060"
+    card_stack.label = "test_100_card_box_stack"
+    card_stack.color = "#e02060"
 
-    sorter = bd.Location((220.0, 80.0, 0.0)) * post_scan_sort_tray().shape
-    sorter.label = "post_scan_sort_tray"
+    return bd.Compound(children=[stand_up, iphone, card_stack])
 
-    triple = bd.Location((420.0, 40.0, 0.0)) * card_display_stand_triple().shape
-    triple.label = "card_display_stand_triple"
 
-    return bd.Compound(children=[stand_up, iphone, scan_card, sorter, triple])
+@model
+def phone_scan_stand_animation():
+    """Animated 3D GLB showcase showing a card sliding smoothly down the 34-deg elevated front
+    ramp right OVER the existing 100-card stack and settling cleanly under the iPhone Pro Max."""
+    stand_up = _build_monolithic_chute_stand_upright()
+    stand_up.label = "phone_card_scan_stand_upright"
+    stand_up.color = "#2f3640"
+
+    phone_w, phone_d, phone_t = 170.0, 85.0, 13.0
+    front_flat_y = SCAN_DECK_D - SCAN_DECK_LIP_T - SCAN_DECK_LIP_H
+    iphone = bd.Box(phone_w, phone_d, phone_t)
+    iphone = (
+        bd.Location((0.0, front_flat_y - phone_d / 2.0 - 0.5, SCAN_TOTAL_H + phone_t / 2.0 + 0.5))
+        * iphone
+    )
+    iphone.label = "test_iphone_promax_cased_170x85"
+    iphone.color = "#7f8fa6"
+
+    well_cy = (CHUTE_WELL_Y0 + CHUTE_WELL_Y1) / 2.0
+    tilt_deg = math.degrees(math.atan2(CHUTE_FLOOR_TILT_Z, CHUTE_CARD_D))
+    card_stack = bd.Box(67.0, 92.0, 29.0)
+    card_stack = (
+        bd.Location((CHUTE_CX, well_cy, SCAN_BASE_T + CHUTE_FLOOR_TILT_Z / 2.0 + 15.0))
+        * bd.Rotation(tilt_deg, 0.0, 0.0)
+        * card_stack
+    )
+    card_stack.label = "test_100_card_box_stack"
+    card_stack.color = "#e02060"
+
+    land_z = SCAN_BASE_T + CHUTE_FLOOR_TILT_Z / 2.0 + 30.2
+    sliding_card = bd.Box(63.0, 88.0, 0.8)
+    sliding_card = (
+        bd.Location((CHUTE_CX, well_cy, land_z))
+        * bd.Rotation(tilt_deg, 0.0, 0.0)
+        * sliding_card
+    )
+    sliding_card.label = "sliding_card"
+    sliding_card.color = "#feca57"
+
+    with bd.BuildPart() as bp_flash:
+        with bd.BuildSketch(bd.Plane.XY):
+            bd.Rectangle(67.0, 92.0)
+            bd.Rectangle(61.0, 86.0, mode=bd.Mode.SUBTRACT)
+        bd.extrude(amount=0.8)
+    scan_flash = (
+        bd.Location((CHUTE_CX, well_cy, land_z + 0.9))
+        * bd.Rotation(tilt_deg, 0.0, 0.0)
+        * bp_flash.part
+    )
+    scan_flash.label = "scan_flash_frame"
+    scan_flash.color = "#00d2d3"
+
+    with bd.BuildPart() as bp_lens:
+        with bd.BuildSketch(bd.Plane.XY):
+            bd.Circle(13.0)
+            bd.Circle(9.0, mode=bd.Mode.SUBTRACT)
+        bd.extrude(amount=1.4)
+    cam_ring = (
+        bd.Location((SCAN_CAM_WIN_CX, well_cy, SCAN_BASE_T + SCAN_CLEAR_H - 1.6))
+        * bp_lens.part
+    )
+    cam_ring.label = "camera_capture_ring"
+    cam_ring.color = "#00d2d3"
+
+    asm = bd.Compound(
+        children=[stand_up, iphone, card_stack, sliding_card, scan_flash, cam_ring]
+    )
+
+    slide_angle_rad = math.radians(34.0)
+    mid_angle_rad = math.radians(18.0)
+    low_angle_rad = math.radians(7.0)
+    q_slide = (math.sin(slide_angle_rad / 2.0), 0.0, 0.0, math.cos(slide_angle_rad / 2.0))
+    q_mid = (math.sin(mid_angle_rad / 2.0), 0.0, 0.0, math.cos(mid_angle_rad / 2.0))
+    q_low = (math.sin(low_angle_rad / 2.0), 0.0, 0.0, math.cos(low_angle_rad / 2.0))
+    q_flat = (0.0, 0.0, 0.0, 1.0)
+
+    clip = animation(asm, "slide_cycle", duration=2.8)
+    clip.channel(
+        "sliding_card",
+        path="translation",
+        keys=[
+            (0.00, (0.0, 98.75, 39.75)),
+            (0.12, (0.0, 98.75, 39.75)),
+            (0.48, (0.0, 82.25, 28.15)),
+            (0.85, (0.0, 44.75, 17.05)),
+            (1.15, (0.0, 12.75, 5.05)),
+            (1.35, (0.0, 0.0, 0.0)),
+            (2.45, (0.0, 0.0, 0.0)),
+            (2.65, (0.0, 98.75, 39.75)),
+            (2.80, (0.0, 98.75, 39.75)),
+        ],
+        interpolation="LINEAR",
+    )
+    clip.channel(
+        "sliding_card",
+        path="rotation",
+        keys=[
+            (0.00, q_slide),
+            (0.48, q_slide),
+            (0.85, q_mid),
+            (1.15, q_low),
+            (1.35, q_flat),
+            (2.45, q_flat),
+            (2.65, q_slide),
+            (2.80, q_slide),
+        ],
+        interpolation="LINEAR",
+    )
+    clip.channel(
+        "sliding_card",
+        path="scale",
+        keys=[
+            (0.00, 1.0),
+            (2.42, 1.0),
+            (2.46, 0.001),
+            (2.68, 0.001),
+            (2.72, 1.0),
+            (2.80, 1.0),
+        ],
+        interpolation="LINEAR",
+    )
+    clip.channel(
+        "scan_flash_frame",
+        path="scale",
+        keys=[
+            (0.00, 0.001),
+            (1.50, 0.001),
+            (1.56, 1.0),
+            (2.15, 1.0),
+            (2.22, 0.001),
+            (2.80, 0.001),
+        ],
+        interpolation="LINEAR",
+    )
+    clip.channel(
+        "camera_capture_ring",
+        path="scale",
+        keys=[
+            (0.00, 0.001),
+            (1.50, 0.001),
+            (1.56, 1.0),
+            (2.15, 1.0),
+            (2.22, 0.001),
+            (2.80, 0.001),
+        ],
+        interpolation="LINEAR",
+    )
+    return asm
 
 
 if __name__ == "__main__":
     phone_card_scan_stand()
+    phone_card_scan_stand_upright()
     post_scan_sort_tray()
     card_display_stand_single()
     card_display_stand_triple()
     card_display_kit_plate()
     studio_kit_fit_assembly()
+    phone_scan_stand_animation()

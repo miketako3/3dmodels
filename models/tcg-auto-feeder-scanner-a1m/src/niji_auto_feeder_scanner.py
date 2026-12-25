@@ -26,6 +26,7 @@ import build123d as bd
 from bd_materials import plastics
 from bd_materials.processes import fdm
 from cad import model
+from cad.build123d import animation
 
 PLA_FDM = plastics.pla(process=fdm(layer_height_mm=0.2))
 
@@ -864,8 +865,222 @@ def auto_feeder_full_assembly():
     )
 
 
+@model
+def auto_feeder_scan_animation():
+    """Animated 3D GLB showcase (front cover removed so both meshed 15T/27T gears and the
+    eccentric cam lobe rising through the hopper floor are clearly visible in motion!)."""
+    chassis = _build_chassis_upright()
+    chassis.label = "chassis"
+    chassis.color = "#2f3640"
+
+    exit_r = make_exit_pull_roller()
+    line_angle = math.degrees(
+        math.atan2(FEED_ROLLER_Z - EXIT_ROLLER_Z, FEED_ROLLER_X - EXIT_ROLLER_X)
+    )
+    exit_placed = (
+        bd.Location((EXIT_ROLLER_X, GEAR_Y1, EXIT_ROLLER_Z))
+        * bd.Rotation(90, 0, 0)
+        * bd.Rotation(0, 0, line_angle)
+        * exit_r
+    )
+    exit_placed.label = "exit_pull_roller_15t"
+    exit_placed.color = "#e67e22"
+
+    feed_r = make_feed_cam_roller()
+    tooth_shift_deg = -13.0 * (360.0 / Z_FEED_TEETH)
+    feed_placed = (
+        bd.Location((FEED_ROLLER_X, GEAR_Y1, FEED_ROLLER_Z))
+        * bd.Rotation(90, 0, 0)
+        * bd.Rotation(0, 0, line_angle + 180.0 + tooth_shift_deg)
+        * feed_r
+    )
+    feed_placed.label = "feed_cam_roller_27t"
+    feed_placed.color = "#3498db"
+
+    servo_z_center = EXIT_ROLLER_Z + (SERVO_BODY_L / 2.0 - SERVO_SHAFT_FROM_END)
+    servo = bd.Box(12.2, 22.8, 22.8)
+    servo = bd.Location((EXIT_ROLLER_X, -4.0, servo_z_center)) * servo
+    servo.label = "virtual_mg90s_360_servo"
+    servo.color = "#222f3e"
+
+    phone_w, phone_d, phone_t = 170.0, 85.0, 13.0
+    front_flat_y = DECK_D - DECK_LIP_T - DECK_LIP_H
+    iphone = bd.Box(phone_w, phone_d, phone_t)
+    iphone = (
+        bd.Location((0.0, front_flat_y - phone_d / 2.0 - 0.5, DECK_TOP_Z + phone_t / 2.0 + 0.5))
+        * iphone
+    )
+    iphone.label = "virtual_iphone_promax_cased_170x85"
+    iphone.color = "#7f8fa6"
+
+    gate = make_separation_gate_blade()
+    gate_placed = (
+        bd.Location((GATE_X1 - 0.2, FRONT_PLATE_Y0 - 0.5, FEED_FLOOR_Z + 0.6))
+        * bd.Rotation(0, 0, -90)
+        * bd.Rotation(90, 0, 0)
+        * gate
+    )
+    gate_placed.label = "separation_gate_blade"
+    gate_placed.color = "#10ac84"
+
+    weight = make_hopper_weight_block()
+    weight_placed = (
+        bd.Location(
+            (
+                (HOPPER_X0 + HOPPER_X1) / 2.0 - 30.5,
+                REAR_BLOCK_Y + CARD_ZONE_D / 2.0 - 42.5,
+                FEED_FLOOR_Z + 33.5,
+            )
+        )
+        * weight
+    )
+    weight_placed.label = "hopper_weight_block"
+    weight_placed.color = "#8395a7"
+
+    card_cy = REAR_BLOCK_Y + CARD_ZONE_D / 2.0
+    hopper_cx = (HOPPER_X0 + HOPPER_X1) / 2.0
+    input_stack = bd.Box(63.0, 88.0, 31.0)
+    input_stack = (
+        bd.Location((hopper_cx, card_cy, FEED_FLOOR_Z + 1.2 + 15.5))
+        * input_stack
+    )
+    input_stack.label = "virtual_input_cards"
+    input_stack.color = "#1dd1a1"
+
+    scanned_stack = bd.Box(63.0, 88.0, 29.0)
+    scanned_stack = (
+        bd.Location((WELL_CX, card_cy, BASE_T + 14.5))
+        * scanned_stack
+    )
+    scanned_stack.label = "virtual_scanned_cards"
+    scanned_stack.color = "#ff6b81"
+
+    moving_card = bd.Box(63.0, 88.0, 0.8)
+    moving_card = (
+        bd.Location((hopper_cx, card_cy, FEED_FLOOR_Z + 0.45))
+        * moving_card
+    )
+    moving_card.label = "feeding_card"
+    moving_card.color = "#feca57"
+
+    with bd.BuildPart() as bp_flash:
+        with bd.BuildSketch(bd.Plane.XY):
+            bd.Rectangle(67.0, 92.0)
+            bd.Rectangle(61.0, 86.0, mode=bd.Mode.SUBTRACT)
+        bd.extrude(amount=0.8)
+    scan_flash = bd.Location((WELL_CX, card_cy, BASE_T + 30.4)) * bp_flash.part
+    scan_flash.label = "scan_flash_frame"
+    scan_flash.color = "#00d2d3"
+
+    with bd.BuildPart() as bp_lens:
+        with bd.BuildSketch(bd.Plane.XY):
+            bd.Circle(13.0)
+            bd.Circle(9.0, mode=bd.Mode.SUBTRACT)
+        bd.extrude(amount=1.4)
+    cam_ring = bd.Location((CAM_WIN_CX, card_cy, DECK_BOT_Z - 1.6)) * bp_lens.part
+    cam_ring.label = "camera_capture_ring"
+    cam_ring.color = "#00d2d3"
+
+    asm = bd.Compound(
+        children=[
+            chassis,
+            exit_placed,
+            feed_placed,
+            gate_placed,
+            weight_placed,
+            servo,
+            iphone,
+            input_stack,
+            scanned_stack,
+            moving_card,
+            scan_flash,
+            cam_ring,
+        ]
+    )
+
+    dx_total = WELL_CX - hopper_cx
+    dz_drop = (BASE_T + 29.5) - (FEED_FLOOR_Z + 0.45)
+
+    clip = animation(asm, "feed_cycle", duration=3.2)
+    clip.rotation(
+        "exit_pull_roller_15t",
+        axis=(0, 1, 0),
+        turns=1.8,
+        about=(EXIT_ROLLER_X, GEAR_Y1, EXIT_ROLLER_Z),
+        start=0.0,
+        end=3.2,
+        interpolation="LINEAR",
+    )
+    clip.rotation(
+        "feed_cam_roller_27t",
+        axis=(0, -1, 0),
+        turns=1.0,
+        about=(FEED_ROLLER_X, GEAR_Y1, FEED_ROLLER_Z),
+        start=0.0,
+        end=3.2,
+        interpolation="LINEAR",
+    )
+    clip.channel(
+        "feeding_card",
+        path="translation",
+        keys=[
+            (0.00, (0.0, 0.0, 0.0)),
+            (0.18, (0.0, 0.0, 0.0)),
+            (0.55, (-22.0, 0.0, 0.0)),
+            (1.10, (dx_total * 0.88, 0.0, 0.0)),
+            (1.26, (dx_total, 0.0, -3.0)),
+            (1.52, (dx_total, 0.0, dz_drop)),
+            (2.85, (dx_total, 0.0, dz_drop)),
+            (3.05, (0.0, 0.0, 0.0)),
+            (3.20, (0.0, 0.0, 0.0)),
+        ],
+        interpolation="LINEAR",
+    )
+    clip.channel(
+        "feeding_card",
+        path="scale",
+        keys=[
+            (0.00, 1.0),
+            (2.82, 1.0),
+            (2.86, 0.001),
+            (3.08, 0.001),
+            (3.12, 1.0),
+            (3.20, 1.0),
+        ],
+        interpolation="LINEAR",
+    )
+    clip.channel(
+        "scan_flash_frame",
+        path="scale",
+        keys=[
+            (0.00, 0.001),
+            (1.75, 0.001),
+            (1.82, 1.0),
+            (2.45, 1.0),
+            (2.52, 0.001),
+            (3.20, 0.001),
+        ],
+        interpolation="LINEAR",
+    )
+    clip.channel(
+        "camera_capture_ring",
+        path="scale",
+        keys=[
+            (0.00, 0.001),
+            (1.75, 0.001),
+            (1.82, 1.0),
+            (2.45, 1.0),
+            (2.52, 0.001),
+            (3.20, 0.001),
+        ],
+        interpolation="LINEAR",
+    )
+    return asm
+
+
 if __name__ == "__main__":
     auto_feeder_chassis()
     auto_feeder_chassis_upright()
     auto_feeder_mech_kit()
     auto_feeder_full_assembly()
+    auto_feeder_scan_animation()

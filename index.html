@@ -353,12 +353,160 @@
       left: 14px;
       right: 14px;
       display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .stage-hud-row {
+      display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      z-index: 10;
-      pointer-events: none;
+    }
+
+    .anim-bar {
+      pointer-events: auto;
+      display: none;
+      flex-direction: column;
+      gap: 7px;
+      background: rgba(20, 23, 29, 0.93);
+      color: #f4f6fa;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 9px 12px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+    }
+
+    .anim-bar.visible {
+      display: flex;
+    }
+
+    .anim-bar-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .anim-phase {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.77rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .anim-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 3px rgba(228, 87, 33, 0.28);
+      flex-shrink: 0;
+      transition: background 140ms ease, box-shadow 140ms ease;
+    }
+
+    .anim-dot.capture {
+      background: #00d2d3;
+      box-shadow: 0 0 0 4px rgba(0, 210, 211, 0.35);
+    }
+
+    .anim-speed-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .anim-speed-btn {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 3px 7px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.05);
+      color: #d0d6e2;
+      cursor: pointer;
+      transition: all 120ms ease;
+    }
+
+    .anim-speed-btn:hover {
+      border-color: rgba(255, 255, 255, 0.5);
+      color: #ffffff;
+    }
+
+    .anim-speed-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .anim-bar-bottom {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .anim-play-btn {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #ffffff;
+      cursor: pointer;
+      min-width: 72px;
+      transition: all 120ms ease;
+    }
+
+    .anim-play-btn:hover {
+      background: #ff6b35;
+      border-color: #ff6b35;
+    }
+
+    .anim-play-btn.paused {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .anim-scrubber {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 5px;
+    }
+
+    .anim-time {
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      color: #b7c0d0;
+      min-width: 82px;
+      text-align: right;
+    }
+
+    .variant-btn.is-anim {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .variant-btn.is-anim.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .card-anim-pill {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-left: auto;
     }
 
     .cam-controls {
@@ -571,19 +719,41 @@
       gap: 10px;
     }
 
-    .workflow-svg {
-      width: 100%;
-      height: auto;
-      display: block;
-      background: var(--paper);
-      border: 1px solid var(--line);
+    .workflow-anim-tip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #1a1e25;
+      color: #f4f6fa;
+      padding: 8px 10px;
+      font-size: 0.72rem;
+      line-height: 1.4;
+      border-left: 3px solid var(--accent);
+    }
+
+    .workflow-anim-jump {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #ffffff;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .workflow-anim-jump:hover {
+      background: #ff6b35;
     }
 
     .workflow-steps {
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
 
     .workflow-steps li {
@@ -593,6 +763,25 @@
       font-size: 0.77rem;
       line-height: 1.5;
       align-items: start;
+      padding: 5px 6px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease;
+    }
+
+    .workflow-steps li:hover {
+      background: var(--paper);
+      border-color: var(--line);
+    }
+
+    .workflow-steps li.active-step {
+      background: #fff6f1;
+      border-color: rgba(228, 87, 33, 0.45);
+    }
+
+    .workflow-steps li.active-step.capture-step {
+      background: #eefcfc;
+      border-color: rgba(0, 175, 178, 0.5);
     }
 
     .step-badge {
@@ -607,6 +796,14 @@
       background: var(--ink);
       color: #ffffff;
       margin-top: 1px;
+    }
+
+    .workflow-steps li.active-step .step-badge {
+      background: var(--accent);
+    }
+
+    .workflow-steps li.active-step.capture-step .step-badge {
+      background: #00a8a9;
     }
 
     .scanner-cta {
@@ -753,6 +950,10 @@
       }
 
       .brand-sub { display: none; }
+      .hint-pill { display: none; }
+      .anim-bar { padding: 7px 9px; gap: 5px; }
+      .anim-phase { font-size: 0.71rem; }
+      .anim-time { min-width: 72px; font-size: 0.64rem; }
     }
   </style>
 </head>
@@ -800,17 +1001,39 @@
       ></model-viewer>
 
       <div class="stage-hud-bottom">
-        <div class="cam-controls">
-          <button class="cam-btn" data-orbit="42deg 66deg auto">ISO</button>
-          <button class="cam-btn" data-orbit="0deg 78deg auto">FRONT</button>
-          <button class="cam-btn" data-orbit="90deg 78deg auto">SIDE</button>
-          <button class="cam-btn" data-orbit="180deg 75deg auto">BACK</button>
-          <button class="cam-btn" data-orbit="0deg 5deg auto">TOP</button>
-          <button class="cam-btn" id="btnAutoRotate">ROTATE</button>
-          <button class="cam-btn" id="btnDarkBg">DARK BG</button>
-          <button class="cam-btn" id="btnReset">RESET</button>
+        <div class="anim-bar" id="animBar">
+          <div class="anim-bar-top">
+            <div class="anim-phase">
+              <span class="anim-dot" id="animDot"></span>
+              <span id="animPhaseLabel">3D 動作シミュレーション再生中</span>
+            </div>
+            <div class="anim-speed-group" aria-label="再生速度">
+              <button class="anim-speed-btn" data-speed="0.25">0.25×</button>
+              <button class="anim-speed-btn" data-speed="0.5">0.5×</button>
+              <button class="anim-speed-btn active" data-speed="1">1×</button>
+              <button class="anim-speed-btn" data-speed="2">2×</button>
+            </div>
+          </div>
+          <div class="anim-bar-bottom">
+            <button class="anim-play-btn" id="btnAnimPlay">⏸ 停止</button>
+            <input class="anim-scrubber" id="animScrubber" type="range" min="0" max="1000" value="0" aria-label="アニメーション再生位置" />
+            <span class="anim-time" id="animTime">0.00s / 3.20s</span>
+          </div>
         </div>
-        <div class="hint-pill">Drag: Orbit · Pinch/Scroll: Zoom · Keys 1–5</div>
+
+        <div class="stage-hud-row">
+          <div class="cam-controls">
+            <button class="cam-btn" id="btnCamIso">ISO</button>
+            <button class="cam-btn" data-orbit="180deg 74deg auto">FRONT</button>
+            <button class="cam-btn" data-orbit="90deg 76deg auto">SIDE</button>
+            <button class="cam-btn" data-orbit="0deg 74deg auto">BACK</button>
+            <button class="cam-btn" data-orbit="180deg 8deg auto">TOP</button>
+            <button class="cam-btn" id="btnAutoRotate">ROTATE</button>
+            <button class="cam-btn" id="btnDarkBg">DARK BG</button>
+            <button class="cam-btn" id="btnReset">RESET</button>
+          </div>
+          <div class="hint-pill">Drag: 回転 · Scroll: 拡大 · Space: 再生/停止 · Keys 1–5</div>
+        </div>
       </div>
     </section>
 
@@ -821,52 +1044,11 @@
     const REPO_BASE = "https://github.com/miketako3/3dmodels";
     const RELEASE_BASE = `${REPO_BASE}/releases/download`;
 
-    const AUTO_FEEDER_SVG = `
-      <svg class="workflow-svg" viewBox="0 0 360 156" xmlns="http://www.w3.org/2000/svg">
-        <rect x="20" y="10" width="320" height="16" rx="3" fill="#232730"/>
-        <rect x="34" y="4" width="215" height="9" rx="2" fill="#7f8fa6"/>
-        <text x="142" y="11" font-family="JetBrains Mono,monospace" font-size="7" fill="#ffffff" text-anchor="middle">iPhone Pro Max (常時カメラON)</text>
-        <polygon points="74,26 42,102 146,102" fill="rgba(228,87,33,0.12)" stroke="#e45721" stroke-dasharray="3 3" stroke-width="1"/>
-        <text x="90" y="54" font-family="Noto Sans JP,sans-serif" font-size="8" font-weight="700" fill="#e45721" text-anchor="middle">動き→静止検知</text>
-        <rect x="30" y="96" width="128" height="46" fill="none" stroke="#17191d" stroke-width="2"/>
-        <rect x="36" y="110" width="116" height="28" fill="#ff6b81" opacity="0.88"/>
-        <text x="94" y="127" font-family="Noto Sans JP,sans-serif" font-size="9" font-weight="700" fill="#ffffff" text-anchor="middle">スキャン済 約125枚</text>
-        <rect x="196" y="56" width="132" height="48" fill="none" stroke="#17191d" stroke-width="2"/>
-        <rect x="202" y="68" width="120" height="32" fill="#1dd1a1" opacity="0.85"/>
-        <rect x="206" y="60" width="112" height="7" fill="#8395a7"/>
-        <text x="262" y="87" font-family="Noto Sans JP,sans-serif" font-size="9" font-weight="700" fill="#17191d" text-anchor="middle">未スキャン 約130枚</text>
-        <rect x="188" y="62" width="6" height="39" fill="#10ac84"/>
-        <circle cx="174" cy="94" r="9" fill="#e45721"/>
-        <circle cx="222" cy="112" r="10" fill="#3498db"/>
-        <path d="M 192 103 L 146 103" stroke="#e45721" stroke-width="2.5" fill="none"/>
-        <polygon points="142,103 150,99 150,107" fill="#e45721"/>
-        <text x="256" y="138" font-family="JetBrains Mono,monospace" font-size="8" fill="#5a606d" text-anchor="middle">15T(1.8x) + 27T偏心カム · 1枚約1.5-2秒</text>
-      </svg>
-    `;
-
-    const MANUAL_STAND_SVG = `
-      <svg class="workflow-svg" viewBox="0 0 360 156" xmlns="http://www.w3.org/2000/svg">
-        <rect x="24" y="12" width="290" height="14" rx="3" fill="#232730"/>
-        <rect x="38" y="5" width="215" height="9" rx="2" fill="#7f8fa6"/>
-        <text x="145" y="12" font-family="JetBrains Mono,monospace" font-size="7" fill="#ffffff" text-anchor="middle">iPhone Pro Max (100%天板内)</text>
-        <polygon points="96,26 52,104 186,104" fill="rgba(228,87,33,0.12)" stroke="#e45721" stroke-dasharray="3 3" stroke-width="1"/>
-        <line x1="42" y1="68" x2="42" y2="140" stroke="#17191d" stroke-width="3"/>
-        <line x1="42" y1="140" x2="322" y2="140" stroke="#17191d" stroke-width="3"/>
-        <line x1="196" y1="100" x2="196" y2="140" stroke="#17191d" stroke-width="3"/>
-        <line x1="196" y1="100" x2="318" y2="54" stroke="#e45721" stroke-width="3"/>
-        <rect x="48" y="106" width="142" height="30" fill="#ff6b81" opacity="0.88"/>
-        <text x="119" y="125" font-family="Noto Sans JP,sans-serif" font-size="9" font-weight="700" fill="#ffffff" text-anchor="middle">収容: 裸約105枚 / スリーブ70枚</text>
-        <path d="M 294 50 L 208 84" stroke="#e45721" stroke-width="2.5" fill="none"/>
-        <polygon points="203,86 212,87 209,79" fill="#e45721"/>
-        <text x="272" y="96" font-family="Noto Sans JP,sans-serif" font-size="8" font-weight="700" fill="#e45721" text-anchor="middle">高架34°滑り台</text>
-        <text x="272" y="108" font-family="Noto Sans JP,sans-serif" font-size="7.5" fill="#5a606d" text-anchor="middle">既存束の上を通過して着地</text>
-      </svg>
-    `;
-
     const MODELS = [
       {
         id: "tcg-auto-feeder-scanner-a1m",
         tag: "MOTORIZED",
+        hasAnim: true,
         title: "1サーボ全自動カード送りスキャナ（センサーレス3本配線）",
         shortTitle: "自動1枚送りスキャナ (1サーボ)",
         summary: "Mault電子部品の最小構成（ESP32-S3 + 360°サーボ×1 + 6V電源、IRなし・PCA9685なし）で標準TCG裸カード（63×88mm）を自動送りし、天板のケース付きiPhone Pro Maxで連続撮影する2プレート構成。判別機本体は含まず任意ローカルAPIへ接続可能。",
@@ -875,13 +1057,12 @@
           { label: "1回の連続スキャン受け", num: "約 125 枚", note: "処理目安: 約1.5〜2.0秒/枚（100枚 ≒ 約3分）", primary: false }
         ],
         workflow: {
-          svg: AUTO_FEEDER_SVG,
           scannerLink: true,
           steps: [
-            "右ホッパーへ未スキャンの裸カード束（最大約130枚）をセットし、上におもりブロックを載せる。",
-            "360°サーボが偏心カム(27T)→M3調整式分離ゲート(約0.6mm)→1.8倍速ローラー(15T)を駆動し、1枚ずつ左へ送り出す。",
-            "カード着地後に約1〜1.5秒の静止時間が生まれる。上部iPhone常時カメラが「動き→静止」を検知して1枚撮影（同一カード連続でもズレなし）。",
-            "撮影した画像はローカル保存または任意の非公開ローカルAPIへ送信。受け皿に約125枚溜まったら手前オープン口から一気に回収。"
+            { jumpTo: 0.25, text: "右ホッパー（約130枚＋おもり）の底から、青い27T偏心カムが上昇し最下段の黄色カード1枚だけを緑の分離ゲート（約0.6mm）へ押し出す。" },
+            { jumpTo: 0.90, text: "噛み合ったオレンジ15T（1.8倍速）引き抜きローラーがカードを高速排出。左のスキャン受け皿へ真っ直ぐ落下させる。" },
+            { jumpTo: 2.05, capture: true, text: "着地後、次のカム周期まで約1〜1.5秒の静止時間が自動発生。上部Pro Maxカメラ（水色リング発光）が「動き→静止」を検知して1枚撮影（同一カード連続でもズレなし）。" },
+            { jumpTo: 2.95, text: "撮影画像はローカル保存または任意の非公開ローカルAPIへ送信。受け皿に約125枚溜まったら手前オープン口から一気に回収。" }
           ]
         },
         specs: {
@@ -893,7 +1074,22 @@
           dfm: "OK (0 err, 0 warn, 10点干渉0)"
         },
         variants: [
-          { label: "組立イメージ (10点)", glb: "models/tcg-auto-feeder-scanner-a1m/exports/assembly.glb", bounds: "176 × 158 × 184 mm", orbit: "-38deg 65deg auto" },
+          {
+            label: "▶ 3D動作アニメ (自動送り)",
+            glb: "models/tcg-auto-feeder-scanner-a1m/exports/anim.glb",
+            bounds: "176 × 158 × 184 mm",
+            orbit: "152deg 66deg auto",
+            animated: true,
+            clip: "feed_cycle",
+            duration: 3.2,
+            phases: [
+              { start: 0.00, end: 0.60, stepIdx: 0, label: "STEP 1: 27T偏心カム上昇 → 分離ゲート1枚送り" },
+              { start: 0.60, end: 1.55, stepIdx: 1, label: "STEP 2: 15T(1.8×)高速引き抜き → 受け皿へ落下" },
+              { start: 1.55, end: 2.65, stepIdx: 2, capture: true, label: "STEP 3: 静止ウィンドウ → Pro Max自動撮影!" },
+              { start: 2.65, end: 3.21, stepIdx: 3, label: "STEP 4: 次カード待機（連続サイクル）" }
+            ]
+          },
+          { label: "組立外観 (前面カバー付)", glb: "models/tcg-auto-feeder-scanner-a1m/exports/assembly.glb", bounds: "176 × 158 × 184 mm", orbit: "212deg 65deg auto" },
           { label: "Plate 1 (メイン筐体)", glb: "models/tcg-auto-feeder-scanner-a1m/exports/plate1.glb", bounds: "176 × 176 × 143 mm", orbit: "42deg 62deg auto" },
           { label: "Plate 2 (機構5パーツ)", glb: "models/tcg-auto-feeder-scanner-a1m/exports/plate2.glb", bounds: "165 × 167 × 114 mm", orbit: "40deg 55deg auto" }
         ],
@@ -926,6 +1122,7 @@
       {
         id: "tcg-phone-scan-stand-a1m",
         tag: "MANUAL SCAN",
+        hasAnim: true,
         title: "一体型スマホ・カードスキャン台（高架滑り台＋Pro Max対応）",
         shortTitle: "一体型スキャン台 (手動投入)",
         summary: "電気部品不要・1プレート一体造形の手動連続投入スキャン台。高架34°滑り台（Z=76→38mm）と46° V字前壁で既存カード束の上にスッと着地させ、ケース付きPro Maxを100%天板内で支えます。",
@@ -934,13 +1131,12 @@
           { label: "1回の連続投入 (スリーブ)", num: "約 70 枚", note: "スリーブ厚 0.45mm 基準・高レア手動スキャンにも対応", primary: false }
         ],
         workflow: {
-          svg: MANUAL_STAND_SVG,
           scannerLink: true,
           steps: [
-            "ケース付きiPhone Pro Maxを天板の手前バンパーへ軽く寄せる（カメラ自動整列）。",
-            "手前の高架34°滑り台（Z=76→38mm）へカードを連続で流し込む。",
-            "既存スタック上端（Z=38mm）より上から落下するため側面に引っかからず綺麗に積み上がる。",
-            "裸約105枚／スリーブ約70枚溜まったら、中央V字スロットから束ごと引き抜いて完了。"
+            { jumpTo: 0.25, text: "手前の高架34°滑り台（Z=76→38mm）へカードをサッと流し込む。ケース付きPro Maxは天板バンパー当てでカメラ自動整列済み。" },
+            { jumpTo: 0.90, text: "既存カード束の上端（Z=38mm）より高い位置から滑走して水平へ寝るため、既にあるカードの側面に引っかからず上に着地。" },
+            { jumpTo: 1.80, capture: true, text: "4方向ファネル壁と背面ストッパーで定位置に収束し、静止を検知して上部Pro Maxカメラ（水色リング発光）が自動撮影。" },
+            { jumpTo: 2.55, text: "裸約105枚／スリーブ約70枚溜まったら、前面V字スロットから束ごと指で引き抜いて完了。" }
           ]
         },
         specs: {
@@ -952,8 +1148,23 @@
           dfm: "OK (0 err, 0 warn, 0mm² overhang)"
         },
         variants: [
-          { label: "使用イメージ (Pro Max)", glb: "models/tcg-phone-scan-stand-a1m/exports/usage.glb", bounds: "176 × 176 × 184 mm", orbit: "-40deg 65deg auto" },
-          { label: "本体正立ビュー", glb: "models/tcg-phone-scan-stand-a1m/exports/upright.glb", bounds: "176 × 176 × 176 mm", orbit: "-40deg 62deg auto" },
+          {
+            label: "▶ 3D動作アニメ (高架滑り台)",
+            glb: "models/tcg-phone-scan-stand-a1m/exports/anim.glb",
+            bounds: "176 × 176 × 184 mm",
+            orbit: "214deg 64deg auto",
+            animated: true,
+            clip: "slide_cycle",
+            duration: 2.8,
+            phases: [
+              { start: 0.00, end: 0.65, stepIdx: 0, label: "STEP 1: 高架34°滑り台へカードを投入" },
+              { start: 0.65, end: 1.38, stepIdx: 1, label: "STEP 2: 既存束の上端(Z=38mm)を越えて水平着地" },
+              { start: 1.38, end: 2.30, stepIdx: 2, capture: true, label: "STEP 3: 静止検知 → Pro Max自動撮影!" },
+              { start: 2.30, end: 2.81, stepIdx: 3, label: "STEP 4: 次のカード投入へ（裸約105枚連続可）" }
+            ]
+          },
+          { label: "使用イメージ (Pro Max)", glb: "models/tcg-phone-scan-stand-a1m/exports/usage.glb", bounds: "176 × 176 × 184 mm", orbit: "214deg 64deg auto" },
+          { label: "本体正立ビュー", glb: "models/tcg-phone-scan-stand-a1m/exports/upright.glb", bounds: "176 × 176 × 176 mm", orbit: "214deg 62deg auto" },
           { label: "印刷向き (背面下置き)", glb: "models/tcg-phone-scan-stand-a1m/exports/print.glb", bounds: "176 × 176 × 176 mm", orbit: "42deg 62deg auto" }
         ],
         highlights: [
@@ -1114,9 +1325,63 @@
     const btnAutoRotate = document.getElementById("btnAutoRotate");
     const btnDarkBg = document.getElementById("btnDarkBg");
     const btnReset = document.getElementById("btnReset");
+    const btnCamIso = document.getElementById("btnCamIso");
+    const animBarEl = document.getElementById("animBar");
+    const animDotEl = document.getElementById("animDot");
+    const animPhaseLabelEl = document.getElementById("animPhaseLabel");
+    const btnAnimPlay = document.getElementById("btnAnimPlay");
+    const animScrubberEl = document.getElementById("animScrubber");
+    const animTimeEl = document.getElementById("animTime");
 
     let currentModel = null;
     let currentVariantIdx = 0;
+    let animSpeed = 1.0;
+    let isScrubbing = false;
+    let lastActiveStepIdx = -1;
+
+    function getActiveVariant() {
+      return currentModel ? currentModel.variants[currentVariantIdx] : null;
+    }
+
+    function updateAnimPlayButton() {
+      const paused = viewerEl.paused;
+      btnAnimPlay.textContent = paused ? "▶ 再生" : "⏸ 停止";
+      btnAnimPlay.classList.toggle("paused", paused);
+    }
+
+    function syncAnimStepHighlight(t, v) {
+      if (!v || !v.animated || !v.phases) return;
+      const dur = viewerEl.duration || v.duration || 3.0;
+      const clampedT = ((t % dur) + dur) % dur;
+      const phase = v.phases.find((p) => clampedT >= p.start && clampedT < p.end) || v.phases[v.phases.length - 1];
+      if (!phase) return;
+      animPhaseLabelEl.textContent = phase.label;
+      animDotEl.classList.toggle("capture", Boolean(phase.capture));
+
+      if (phase.stepIdx !== lastActiveStepIdx) {
+        lastActiveStepIdx = phase.stepIdx;
+        inspectorEl.querySelectorAll(".workflow-steps li").forEach((li, idx) => {
+          li.classList.toggle("active-step", idx === phase.stepIdx);
+          li.classList.toggle("capture-step", idx === phase.stepIdx && Boolean(phase.capture));
+        });
+      }
+    }
+
+    function animTick() {
+      const v = getActiveVariant();
+      if (v && v.animated) {
+        const dur = viewerEl.duration || v.duration || 3.0;
+        const cur = Number.isFinite(viewerEl.currentTime) ? viewerEl.currentTime : 0;
+        if (!isScrubbing && dur > 0) {
+          animScrubberEl.value = String(Math.round(((cur % dur) / dur) * 1000));
+        }
+        animTimeEl.textContent = `${(cur % dur).toFixed(2)}s / ${dur.toFixed(2)}s`;
+        syncAnimStepHighlight(cur, v);
+        updateAnimPlayButton();
+      }
+      requestAnimationFrame(animTick);
+    }
+    requestAnimationFrame(animTick);
 
     function renderRail() {
       const heading = railEl.querySelector(".rail-heading");
@@ -1130,6 +1395,7 @@
         btn.innerHTML = `
           <div class="card-top">
             <span class="card-tag">${m.tag}</span>
+            ${m.hasAnim ? '<span class="card-anim-pill">▶ 3Dアニメ</span>' : ""}
             <span class="card-index">0${idx + 1}</span>
           </div>
           <div class="card-title">${m.shortTitle}</div>
@@ -1145,16 +1411,50 @@
 
     function selectVariant(idx) {
       currentVariantIdx = idx;
+      lastActiveStepIdx = -1;
       const v = currentModel.variants[idx];
       variantBarEl.querySelectorAll(".variant-btn").forEach((b, i) => {
         b.classList.toggle("active", i === idx);
       });
       boundsBadgeEl.textContent = v.bounds;
+      animBarEl.classList.toggle("visible", Boolean(v.animated));
+
+      if (v.animated) {
+        viewerEl.setAttribute("autoplay", "");
+        if (v.clip) viewerEl.setAttribute("animation-name", v.clip);
+      } else {
+        viewerEl.removeAttribute("autoplay");
+        viewerEl.removeAttribute("animation-name");
+        viewerEl.pause();
+        inspectorEl.querySelectorAll(".workflow-steps li").forEach((li) => {
+          li.classList.remove("active-step", "capture-step");
+        });
+      }
+
       viewerEl.setAttribute("src", v.glb);
       viewerEl.setAttribute("alt", `${currentModel.title} — ${v.label}`);
       viewerEl.cameraOrbit = v.orbit || "42deg 66deg auto";
       viewerEl.cameraTarget = "auto auto auto";
       viewerEl.fieldOfView = "auto";
+    }
+
+    function jumpToAnimTime(sec) {
+      const animIdx = currentModel.variants.findIndex((v) => v.animated);
+      if (animIdx < 0) return;
+      if (currentVariantIdx !== animIdx) {
+        selectVariant(animIdx);
+        viewerEl.addEventListener(
+          "load",
+          () => {
+            viewerEl.currentTime = sec;
+            viewerEl.play();
+          },
+          { once: true }
+        );
+      } else {
+        viewerEl.currentTime = sec;
+        syncAnimStepHighlight(sec, getActiveVariant());
+      }
     }
 
     function renderInspector(m) {
@@ -1169,12 +1469,15 @@
         : "";
 
       const workflowHtml = m.workflow
-        ? `<div><div class="section-title">スキャン動作イメージ</div><div class="workflow-box">
-            ${m.workflow.svg}
+        ? `<div><div class="section-title">3D動作サイクル（ステップをクリックで該当場面へ移動）</div><div class="workflow-box">
+            <div class="workflow-anim-tip">
+              <span>中央3Dステージでギア・カード送り・撮影タイミングを再生中。ドラッグで自由角度から確認できます。</span>
+              <button class="workflow-anim-jump" id="btnJumpAnim">▶ アニメへ</button>
+            </div>
             <ol class="workflow-steps">${m.workflow.steps.map((s, i) => `
-              <li><span class="step-badge">${i + 1}</span><span>${s}</span></li>
+              <li data-jump="${s.jumpTo}"><span class="step-badge">${i + 1}</span><span>${s.text}</span></li>
             `).join("")}</ol>
-            ${m.workflow.scannerLink ? `<a class="scanner-cta" href="scanner.html"><span>Web Auto-Scanner で動作テスト / 連係カメラ制御を開く</span><span>↗</span></a>` : ""}
+            ${m.workflow.scannerLink ? `<a class="scanner-cta" href="scanner.html"><span>Web Auto-Scanner で連係カメラ＆モーター制御を開く</span><span>↗</span></a>` : ""}
           </div></div>`
         : "";
 
@@ -1236,6 +1539,17 @@
           <div class="thumb-strip">${thumbsHtml}</div>
         </div>
       `;
+
+      const jumpBtn = inspectorEl.querySelector("#btnJumpAnim");
+      if (jumpBtn) {
+        jumpBtn.addEventListener("click", () => jumpToAnimTime(0));
+      }
+      inspectorEl.querySelectorAll(".workflow-steps li[data-jump]").forEach((li) => {
+        li.addEventListener("click", () => {
+          const sec = parseFloat(li.dataset.jump || "0");
+          jumpToAnimTime(sec);
+        });
+      });
     }
 
     function selectModel(id, variantIdx = 0, pushHash = false) {
@@ -1250,7 +1564,7 @@
       variantBarEl.innerHTML = "";
       found.variants.forEach((v, i) => {
         const b = document.createElement("button");
-        b.className = "variant-btn" + (i === variantIdx ? " active" : "");
+        b.className = "variant-btn" + (v.animated ? " is-anim" : "") + (i === variantIdx ? " active" : "");
         b.textContent = v.label;
         b.addEventListener("click", () => selectVariant(i));
         variantBarEl.appendChild(b);
@@ -1260,10 +1574,58 @@
       selectVariant(variantIdx);
     }
 
+    viewerEl.addEventListener("load", () => {
+      const v = getActiveVariant();
+      if (v && v.animated && viewerEl.availableAnimations && viewerEl.availableAnimations.length > 0) {
+        viewerEl.animationName = v.clip || viewerEl.availableAnimations[0];
+        viewerEl.timeScale = animSpeed;
+        viewerEl.currentTime = 0;
+        viewerEl.play();
+        updateAnimPlayButton();
+      }
+    });
+
     viewerEl.addEventListener("progress", (e) => {
       const pct = Math.round((e.detail.totalProgress || 0) * 100);
       progressFillEl.style.opacity = pct >= 100 ? "0" : "1";
       progressFillEl.style.width = `${pct}%`;
+    });
+
+    btnAnimPlay.addEventListener("click", () => {
+      if (viewerEl.paused) {
+        viewerEl.play();
+      } else {
+        viewerEl.pause();
+      }
+      updateAnimPlayButton();
+    });
+
+    document.querySelectorAll(".anim-speed-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        animSpeed = parseFloat(btn.dataset.speed || "1");
+        viewerEl.timeScale = animSpeed;
+        document.querySelectorAll(".anim-speed-btn").forEach((b) => {
+          b.classList.toggle("active", b === btn);
+        });
+      });
+    });
+
+    animScrubberEl.addEventListener("pointerdown", () => { isScrubbing = true; });
+    animScrubberEl.addEventListener("pointerup", () => { isScrubbing = false; });
+    animScrubberEl.addEventListener("pointercancel", () => { isScrubbing = false; });
+    animScrubberEl.addEventListener("change", () => { isScrubbing = false; });
+    animScrubberEl.addEventListener("input", () => {
+      const v = getActiveVariant();
+      const dur = viewerEl.duration || (v && v.duration) || 3.0;
+      const t = (parseFloat(animScrubberEl.value) / 1000) * dur;
+      viewerEl.currentTime = t;
+      syncAnimStepHighlight(t, v);
+    });
+
+    btnCamIso.addEventListener("click", () => {
+      const v = getActiveVariant();
+      viewerEl.cameraOrbit = (v && v.orbit) || "42deg 66deg auto";
+      viewerEl.cameraTarget = "auto auto auto";
     });
 
     document.querySelectorAll(".cam-btn[data-orbit]").forEach((btn) => {
@@ -1309,7 +1671,12 @@
         btnReset.click();
       } else if (e.key === " ") {
         e.preventDefault();
-        btnAutoRotate.click();
+        const v = getActiveVariant();
+        if (v && v.animated) {
+          btnAnimPlay.click();
+        } else {
+          btnAutoRotate.click();
+        }
       }
     });
 
