@@ -1,30 +1,21 @@
-"""1-Servo Motorized TCG Card Auto-Feeder & Overhead Cased iPhone Pro Max Scan Station
+"""Ultra-Simple Sensorless 1-Servo TCG Card Auto-Feeder & Cased iPhone Pro Max Scan Station
 for NIJISANJI 7 Colors Card Game (NJ-BP01, 63 x 88 x 0.30 mm bare cards).
 
-Engineered specifically for Bambu Lab A1 mini (180 x 180 x 180 mm, 0.4 mm nozzle, PLA, 0.20 mm)
-using the minimal subset of Mault electronics already on hand:
-  - 1x ESP32-S3 + PCA9685 + 6V 3A PSU
-  - 1x 360-deg continuous-rotation micro servo (MG90S 360 / FS90R)
-  - 1x 3.3V IR obstacle sensor (FC-51 / TCRT5000)
-  - 6x Mault O-rings (9.2 mm ID x 14.0 mm OD x 2.4 mm CS)
-  - M2 & M3 screws
-
-Mechanical Architecture (Zero-Support 2-Plate Print):
-  - Plate 1 (auto_feeder_chassis): Monolithic 176 x 143 x 176 mm main stand + closed-frame
-    cased iPhone Pro Max deck (100% on-deck, 0 mm overhang, 6 mm front/rear bumpers, offset
-    pentagonal 45-deg camera window) + left scan/catch well (~130 bare cards) + right elevated
-    input hopper floor (Z = 46 mm, ~180 bare cards) + rear MG90S/FS90R servo mount + upward-
-    facing FC-51 IR sensor bay. Prints lying flat on Y = 0 back spine (0 overhangs, 0 supports).
-  - Plate 2 (auto_feeder_mech_kit): All precision mechanical parts on 1 compact plate (0 supports):
-    1. exit_pull_roller_15t: Concentric top exit roller (3x O-rings) + 15T m=1.5 spur gear +
-       rear recessed factory double-arm servo horn pocket.
-    2. feed_cam_roller_27t: 1.5 mm eccentric bottom cam feed roller (3x O-rings) + 27T m=1.5 spur
-       gear (1.80x speed ratio -> 70 mm stroke > 63 mm card width -> zero double-feed / tail jam).
-    3. front_bearing_hopper_plate: Bolted front bearing plate + gear guard + hopper front wall.
-    4. separation_gate_blade: M3-slot-adjustable 45-deg knife-edge 1-card separation gate.
-    5. hopper_weight_block: Weighted card presser block (with cavity for coins/nuts) so even the
-       last card grips cleanly.
-    6. ir_sensor_clip: M3-bolted retention bracket holding FC-51 upward under the Z=46 throat.
+Sensorless & Minimal-Hardware Design for Bambu Lab A1 mini (180 x 180 x 180 mm, PLA, 0.20 mm):
+  - ZERO IR sensors, ZERO PCA9685 required, ZERO belts/linkages -> ONLY 3 WIRES TOTAL!
+    * 6V 3A PSU (+) -> MG90S 360 / FS90R Red
+    * 6V 3A PSU (-) -> MG90S 360 / FS90R Brown + ESP32-S3 GND (Common GND)
+    * ESP32-S3 GPIO4 -> MG90S 360 / FS90R Orange (direct built-in LEDC 50Hz PWM)
+  - Mechanical Auto-Pacing: The 1.5 mm eccentric bottom cam roller (27T) pushes 1 card through the
+    M3-adjustable knife-edge gate then retracts below the floor while the 1.80x top exit roller
+    (15T) ejects the card cleanly into the scan well. Simply spinning the 360-deg servo slowly
+    creates an automatic ~1.0-1.5 s completely still window between cards for an always-on
+    iPhone Pro Max camera app to detect & scan via frame-diff stability!
+  - Plate 1 (auto_feeder_chassis): Monolithic lightweight open-back chassis + 100% on-deck
+    cased iPhone Pro Max cradle (176 x 143 x 176 mm, 0 overhangs, 0 supports).
+  - Plate 2 (auto_feeder_mech_kit): Only 5 zero-support parts (exit roller 15T, eccentric cam
+    roller 27T with integrated rear journal, front bearing plate with integrated axle pins,
+    M3-adjustable separation gate, weighted presser block).
 
 Check:
   cad model dfm "$ID" --process printing --technology fdm --material pla --build-volume 180x180x180 --nozzle 0.4 --layer-height 0.2
@@ -40,9 +31,9 @@ PLA_FDM = plastics.pla(process=fdm(layer_height_mm=0.2))
 
 STAND_W = 176.0
 STAND_HW = STAND_W / 2.0
-BASE_T = 4.5
-SPINE_T = 10.0
-REAR_BLOCK_Y = 25.0
+BASE_T = 4.0
+SPINE_T = 8.5
+REAR_BLOCK_Y = 23.0
 CARD_ZONE_D = 92.0
 FRONT_WALL_Y = REAR_BLOCK_Y + CARD_ZONE_D
 GEAR_Y0 = FRONT_WALL_Y + 2.0
@@ -53,25 +44,26 @@ FRONT_PLATE_T = 5.0
 FRONT_PLATE_Y1 = FRONT_PLATE_Y0 + FRONT_PLATE_T
 
 DECK_D = 143.0
-DECK_T = 7.0
+DECK_T = 6.5
 DECK_LIP_H = 6.0
 DECK_LIP_T = 4.5
-CLEAR_H = 158.5
+CLEAR_H = 159.5
 DECK_BOT_Z = BASE_T + CLEAR_H
 DECK_TOP_Z = DECK_BOT_Z + DECK_T
 TOTAL_H = DECK_TOP_Z + DECK_LIP_H
-TOP_GUSSET = 30.0
+TOP_GUSSET = 28.0
 CAM_WIN_CX = -47.0
 CAM_WIN_W = 62.0
-CAM_WIN_Y0 = 42.0
+CAM_WIN_Y0 = 40.0
 CAM_WIN_Y1 = 98.0
 
 WELL_X0 = -83.5
 WELL_X1 = -13.5
 WELL_CX = (WELL_X0 + WELL_X1) / 2.0
-WELL_WALL_H = 52.0
+WELL_WALL_H = 50.0
 WELL_FRONT_CHEEK_DX = 18.5
 WELL_FRONT_CHEEK_DY = 20.0
+WELL_FRONT_CHEEK_H = 39.5
 
 FEED_FLOOR_Z = 46.0
 FEED_FLOOR_T = 4.5
@@ -80,18 +72,22 @@ GATE_X1 = 11.5
 HOPPER_X0 = GATE_X1
 HOPPER_X1 = 76.3
 HOPPER_OUTER_X = 83.3
-HOPPER_TOP_Z = 106.0
+HOPPER_TOP_Z = 88.0
 LEFT_MOUNT_X0 = WELL_X1
 LEFT_MOUNT_X1 = WELL_X1 + 7.0
 LEFT_MOUNT_TOP_Z = 37.0
-WELL_FRONT_CHEEK_H = 39.5
+GATE_CLAMP_X = 1.5
+GATE_CLAMP_Z = 78.0
 
 ORING_GROOVE_D = 10.4
 ORING_CS = 2.4
 ROLLER_OD_WITH_ORING = ORING_GROOVE_D + 2.0 * ORING_CS
 ROLLER_BODY_D = 13.6
 ORING_GROOVE_W = 2.7
-ORING_Y_POSITIONS = (42.0, 71.0, 100.0)
+ORING_Y_POSITIONS = (40.0, 69.0, 98.0)
+
+AXLE_PIN_D = 5.4
+AXLE_BORE_D = 6.0
 
 GEAR_MODULE = 1.5
 Z_EXIT_TEETH = 15
@@ -111,13 +107,6 @@ SERVO_BODY_W = 12.8
 SERVO_BODY_L = 23.6
 SERVO_HOLE_PITCH = 27.6
 SERVO_SHAFT_FROM_END = 6.0
-
-IR_BAY_X0 = -11.0
-IR_BAY_X1 = -6.0
-IR_WIN_Y0 = 64.0
-IR_WIN_Y1 = 78.0
-GATE_CLAMP_X = 1.5
-GATE_CLAMP_Z = 83.0
 
 
 def _involute_gear_wire(
@@ -180,8 +169,6 @@ def _make_o_ring_grooves_profile(
     groove_w: float,
     groove_zs: list[float],
 ) -> list[tuple[float, float]]:
-    """Builds a 2D RZ profile (r >= 0) with 45-deg self-supporting O-ring grooves
-    so the roller prints vertically with zero overhangs."""
     depth = roller_r - groove_r
     pts: list[tuple[float, float]] = [(0.0, 0.0), (roller_r, 0.0)]
     for gz in sorted(groove_zs):
@@ -202,8 +189,7 @@ def _make_o_ring_grooves_profile(
 
 
 def _build_chassis_upright() -> bd.Part:
-    """Monolithic main frame + overhead cased iPhone Pro Max deck + scan well + elevated feeder
-    base + servo mount + IR sensor bay in desktop upright orientation (+Z up, +Y front)."""
+    """Sensorless, lightweight monolithic chassis + cased Pro Max overhead cradle."""
     cframe_yz = [
         (0.0, 0.0),
         (DECK_D, 0.0),
@@ -224,6 +210,16 @@ def _build_chassis_upright() -> bd.Part:
         with bd.BuildSketch(bd.Plane.YZ.offset(-STAND_HW)):
             bd.Polygon(*cframe_yz, align=None)
         bd.extrude(amount=STAND_W)
+
+        with bd.BuildSketch(bd.Plane.XZ.offset(2.0)):
+            bd.Polygon(
+                (-72.0, 94.0),
+                (72.0, 94.0),
+                (72.0, 126.0),
+                (-72.0, 126.0),
+                align=None,
+            )
+        bd.extrude(amount=-(SPINE_T + 4.0), mode=bd.Mode.SUBTRACT)
 
         with bd.BuildSketch(bd.Plane.XZ.offset(-SPINE_T)):
             bd.Polygon(
@@ -296,8 +292,8 @@ def _build_chassis_upright() -> bd.Part:
         with bd.BuildSketch(bd.Plane.XZ.offset(-SPINE_T)):
             bd.Polygon(
                 (36.0, 0.0),
-                (41.0, 0.0),
-                (41.0, FEED_FLOOR_Z - FEED_FLOOR_T),
+                (40.5, 0.0),
+                (40.5, FEED_FLOOR_Z - FEED_FLOOR_T),
                 (36.0, FEED_FLOOR_Z - FEED_FLOOR_T),
                 align=None,
             )
@@ -323,6 +319,16 @@ def _build_chassis_upright() -> bd.Part:
             )
         bd.extrude(amount=HOPPER_OUTER_X - WELL_X1)
 
+        with bd.BuildSketch(bd.Plane.XZ.offset(2.0)):
+            bd.Polygon(
+                (45.0, 10.0),
+                (72.0, 10.0),
+                (72.0, 36.0),
+                (45.0, 36.0),
+                align=None,
+            )
+        bd.extrude(amount=-(REAR_BLOCK_Y + 4.0), mode=bd.Mode.SUBTRACT)
+
         with bd.BuildSketch(bd.Plane.XY.offset(FEED_FLOOR_Z)):
             bd.Polygon(
                 (GATE_X0 - 0.2, REAR_BLOCK_Y - 5.0),
@@ -334,26 +340,12 @@ def _build_chassis_upright() -> bd.Part:
         bd.extrude(amount=HOPPER_TOP_Z - FEED_FLOOR_Z + 2.0, mode=bd.Mode.SUBTRACT)
 
         roller_slot_hw = 9.8
-        roller_slot_y0 = REAR_BLOCK_Y
         with bd.BuildSketch(bd.Plane.XY.offset(FEED_FLOOR_Z - FEED_FLOOR_T - 2.0)):
             bd.Polygon(
-                (FEED_ROLLER_X - roller_slot_hw, roller_slot_y0),
-                (FEED_ROLLER_X + roller_slot_hw, roller_slot_y0),
+                (FEED_ROLLER_X - roller_slot_hw, REAR_BLOCK_Y),
+                (FEED_ROLLER_X + roller_slot_hw, REAR_BLOCK_Y),
                 (FEED_ROLLER_X + roller_slot_hw, FRONT_WALL_Y + 2.0),
                 (FEED_ROLLER_X - roller_slot_hw, FRONT_WALL_Y + 2.0),
-                align=None,
-            )
-        bd.extrude(amount=FEED_FLOOR_T + 6.0, mode=bd.Mode.SUBTRACT)
-
-        ir_cx = (IR_BAY_X0 + IR_BAY_X1) / 2.0
-        ir_hw = (IR_BAY_X1 - IR_BAY_X0) / 2.0
-        with bd.BuildSketch(bd.Plane.XY.offset(FEED_FLOOR_Z - FEED_FLOOR_T - 2.0)):
-            bd.Polygon(
-                (IR_BAY_X0, IR_WIN_Y0),
-                (IR_BAY_X1, IR_WIN_Y0),
-                (IR_BAY_X1, IR_WIN_Y1),
-                (ir_cx, IR_WIN_Y1 + ir_hw),
-                (IR_BAY_X0, IR_WIN_Y1),
                 align=None,
             )
         bd.extrude(amount=FEED_FLOOR_T + 6.0, mode=bd.Mode.SUBTRACT)
@@ -377,36 +369,25 @@ def _build_chassis_upright() -> bd.Part:
 
         with bd.BuildSketch(bd.Plane.XZ.offset(-REAR_BLOCK_Y - 1.0)):
             with bd.Locations((FEED_ROLLER_X, FEED_ROLLER_Z)):
-                bd.Circle(1.7)
-        bd.extrude(amount=14.0, mode=bd.Mode.SUBTRACT)
+                bd.Circle(AXLE_BORE_D / 2.0)
+        bd.extrude(amount=10.0, mode=bd.Mode.SUBTRACT)
 
         with bd.BuildSketch(bd.Plane.XZ.offset(2.0)):
             with bd.Locations((GATE_CLAMP_X, GATE_CLAMP_Z)):
                 bd.SlotOverall(9.0, 3.4, rotation=90)
         bd.extrude(amount=-(REAR_BLOCK_Y + 3.0), mode=bd.Mode.SUBTRACT)
 
-        with bd.BuildSketch(bd.Plane.XZ.offset(2.0)):
-            with bd.Locations((2.0, 20.0)):
-                bd.Rectangle(10.0, 10.0)
-        bd.extrude(amount=-(REAR_BLOCK_Y + 3.0), mode=bd.Mode.SUBTRACT)
-
         left_mx = (LEFT_MOUNT_X0 + LEFT_MOUNT_X1) / 2.0
         right_mx = (HOPPER_X1 + HOPPER_OUTER_X) / 2.0
         for mx, mz in (
-            (left_mx, 14.0),
-            (left_mx, 29.0),
+            (left_mx, 20.0),
             (right_mx, 20.0),
-            (right_mx, 92.0),
+            (right_mx, 76.0),
         ):
             with bd.BuildSketch(bd.Plane.XZ.offset(-FRONT_PLATE_Y0 - 1.0)):
                 with bd.Locations((mx, mz)):
                     bd.Circle(1.5)
             bd.extrude(amount=14.0, mode=bd.Mode.SUBTRACT)
-
-        with bd.BuildSketch(bd.Plane.XY.offset(FEED_FLOOR_Z - FEED_FLOOR_T - 2.0)):
-            with bd.Locations((ir_cx + 7.0, IR_WIN_Y0 - 10.0)):
-                bd.Circle(1.5)
-        bd.extrude(amount=FEED_FLOOR_T + 4.0, mode=bd.Mode.SUBTRACT)
 
         win_hw = CAM_WIN_W / 2.0
         arch_apex_y = CAM_WIN_Y1 + win_hw
@@ -436,7 +417,7 @@ def _build_chassis_upright() -> bd.Part:
 
 
 def make_auto_feeder_chassis() -> bd.Part:
-    """Plate 1: Main monolithic chassis oriented AS IT PRINTS (Y=0 back spine flat on Z=0)."""
+    """Plate 1: Monolithic chassis oriented AS IT PRINTS (Y=0 back spine flat on Z=0)."""
     upright = _build_chassis_upright()
     print_oriented = bd.Rotation(90, 0, 0) * upright
     bb = print_oriented.bounding_box()
@@ -449,10 +430,9 @@ def make_auto_feeder_chassis() -> bd.Part:
 
 
 def make_exit_pull_roller() -> bd.Part:
-    """Top Exit Pull Roller (Roller 2) standing vertically on its 15T gear face (Z=0).
-    In assembly: Z_local=0 sits at Y=GEAR_Y1 (front gear face) and extends toward -Y to Y=11.0
-    where the recessed factory MG90S/FS90R double-arm horn pocket couples to the 360-deg servo."""
-    total_len = GEAR_Y1 - 11.0
+    """Top Exit Pull Roller (15T) with front Ø6.0 bearing bore (mates tool-free onto front plate pin)
+    and rear flared Ø16 mm factory servo-horn drive pocket."""
+    total_len = GEAR_Y1 - 9.5
     gear_pts = _involute_gear_wire(Z_EXIT_TEETH, GEAR_MODULE, phase_deg=0.0)
     groove_zs = [GEAR_Y1 - y for y in ORING_Y_POSITIONS]
     hub_r = 8.0
@@ -483,8 +463,16 @@ def make_exit_pull_roller() -> bd.Part:
         bd.revolve(axis=bd.Axis.Z)
 
         with bd.BuildSketch(bd.Plane.XY.offset(-1.0)):
-            bd.Circle(1.75)
-        bd.extrude(amount=22.0, mode=bd.Mode.SUBTRACT)
+            bd.Circle(AXLE_BORE_D / 2.0)
+        bd.extrude(amount=16.0, mode=bd.Mode.SUBTRACT)
+        with bd.Locations((0.0, 0.0, 14.8)):
+            bd.Cone(
+                AXLE_BORE_D / 2.0,
+                0.0,
+                AXLE_BORE_D / 2.0 + 0.2,
+                align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN),
+                mode=bd.Mode.SUBTRACT,
+            )
 
         with bd.BuildSketch(bd.Plane.XY.offset(total_len - 3.0)):
             bd.Rectangle(11.4, 4.4)
@@ -503,32 +491,23 @@ def make_exit_pull_roller() -> bd.Part:
 
 
 def make_feed_cam_roller() -> bd.Part:
-    """Bottom Eccentric Cam Feed Roller (Roller 1) standing vertically on its 27T gear face (Z=0).
-    Roller body is offset by FEED_CAM_ECC (1.5 mm) from the gear/axle center so its O-rings push
-    1 card through the separation slit then retract cleanly below the hopper floor."""
-    total_len = GEAR_Y1 - (REAR_BLOCK_Y + 1.0)
+    """Bottom Eccentric Cam Feed Roller (27T) with front Ø6.0 bearing bore and integrated
+    concentric Ø5.4 rear journal pin (mates tool-free into Plate 1 rear bore!)."""
+    body_end_len = GEAR_Y1 - (REAR_BLOCK_Y + 0.8)
+    rear_pin_len = 7.5
     gear_pts = _involute_gear_wire(
         Z_FEED_TEETH,
         GEAR_MODULE,
         phase_deg=180.0 / Z_FEED_TEETH,
     )
     groove_zs = [GEAR_Y1 - y for y in ORING_Y_POSITIONS]
-    hub_r = 8.0
-    body_r = ROLLER_BODY_D / 2.0
-    hub_flare_len = hub_r - body_r
-    body_len = total_len - GEAR_W
     profile = _make_o_ring_grooves_profile(
-        total_len=body_len - 10.0 - hub_flare_len,
-        roller_r=body_r,
+        total_len=body_end_len - GEAR_W,
+        roller_r=ROLLER_BODY_D / 2.0,
         groove_r=ORING_GROOVE_D / 2.0,
         groove_w=ORING_GROOVE_W,
         groove_zs=[z - GEAR_W for z in groove_zs],
     )
-    profile = profile[:-1] + [
-        (hub_r, body_len - 10.0),
-        (hub_r, body_len),
-        (0.0, body_len),
-    ]
 
     with bd.BuildPart() as bp:
         with bd.BuildSketch(bd.Plane.XY):
@@ -541,9 +520,21 @@ def make_feed_cam_roller() -> bd.Part:
         cam_body = bd.revolve(axis=bd.Axis.Z, mode=bd.Mode.PRIVATE)
         bd.add(bd.Location((0.0, FEED_CAM_ECC, 0.0)) * cam_body)
 
+        with bd.BuildSketch(bd.Plane.XY.offset(body_end_len - 1.0)):
+            bd.Circle(AXLE_PIN_D / 2.0)
+        bd.extrude(amount=rear_pin_len + 1.0)
+
         with bd.BuildSketch(bd.Plane.XY.offset(-1.0)):
-            bd.Circle(1.75)
-        bd.extrude(amount=total_len + 2.0, mode=bd.Mode.SUBTRACT)
+            bd.Circle(AXLE_BORE_D / 2.0)
+        bd.extrude(amount=16.0, mode=bd.Mode.SUBTRACT)
+        with bd.Locations((0.0, 0.0, 14.8)):
+            bd.Cone(
+                AXLE_BORE_D / 2.0,
+                0.0,
+                AXLE_BORE_D / 2.0 + 0.2,
+                align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN),
+                mode=bd.Mode.SUBTRACT,
+            )
 
     part = bp.part
     part.label = "feed_cam_roller_27t"
@@ -553,12 +544,14 @@ def make_feed_cam_roller() -> bd.Part:
 
 
 def make_front_bearing_hopper_plate() -> bd.Part:
-    """Bolted front bearing plate + gear guard + input hopper front retaining wall.
-    Prints flat on Z=0 (front outer face down -> 0 supports)."""
+    """Bolted front bearing plate (only 3 M3 screws!) with integrated Ø5.4 front axle pins
+    for tool-free roller assembly + gear guard + hopper front wall + gate adjustment slot."""
     plate_x0 = WELL_X1
     plate_x1 = HOPPER_OUTER_X
     plate_z0 = BASE_T + 1.0
     plate_z1 = HOPPER_TOP_Z
+    baffle_depth = FRONT_PLATE_Y0 - FRONT_WALL_Y
+    hopper_baffle_z0 = 64.0
 
     with bd.BuildPart() as bp:
         with bd.BuildSketch(bd.Plane.XY):
@@ -573,8 +566,6 @@ def make_front_bearing_hopper_plate() -> bd.Part:
             )
         bd.extrude(amount=FRONT_PLATE_T)
 
-        hopper_baffle_z0 = 64.0
-        baffle_depth = FRONT_PLATE_Y0 - FRONT_WALL_Y
         with bd.BuildSketch(bd.Plane.XY.offset(FRONT_PLATE_T)):
             bd.Polygon(
                 (HOPPER_X0, hopper_baffle_z0),
@@ -595,24 +586,23 @@ def make_front_bearing_hopper_plate() -> bd.Part:
             )
         bd.extrude(amount=baffle_depth)
 
-        with bd.BuildSketch(bd.Plane.XY.offset(-1.0)):
-            with bd.Locations(((HOPPER_X0 + HOPPER_X1) / 2.0, plate_z1 - 12.0)):
-                bd.Rectangle(26.0, 28.0)
-        bd.extrude(amount=FRONT_PLATE_T + baffle_depth + 4.0, mode=bd.Mode.SUBTRACT)
-
         for bx, bz in ((EXIT_ROLLER_X, EXIT_ROLLER_Z), (FEED_ROLLER_X, FEED_ROLLER_Z)):
-            with bd.BuildSketch(bd.Plane.XY.offset(-1.0)):
+            with bd.BuildSketch(bd.Plane.XY.offset(FRONT_PLATE_T)):
                 with bd.Locations((bx, bz)):
-                    bd.Circle(1.7)
-            bd.extrude(amount=FRONT_PLATE_T + 4.0, mode=bd.Mode.SUBTRACT)
+                    bd.Circle(AXLE_PIN_D / 2.0)
+            bd.extrude(amount=12.0)
+
+        with bd.BuildSketch(bd.Plane.XY.offset(-1.0)):
+            with bd.Locations(((HOPPER_X0 + HOPPER_X1) / 2.0, plate_z1 - 9.0)):
+                bd.Rectangle(26.0, 22.0)
+        bd.extrude(amount=FRONT_PLATE_T + baffle_depth + 4.0, mode=bd.Mode.SUBTRACT)
 
         left_mx = (LEFT_MOUNT_X0 + LEFT_MOUNT_X1) / 2.0
         right_mx = (HOPPER_X1 + HOPPER_OUTER_X) / 2.0
         for mx, mz in (
-            (left_mx, 14.0),
-            (left_mx, 29.0),
+            (left_mx, 20.0),
             (right_mx, 20.0),
-            (right_mx, 92.0),
+            (right_mx, 76.0),
         ):
             with bd.BuildSketch(bd.Plane.XY.offset(-1.0)):
                 with bd.Locations((mx, mz)):
@@ -634,19 +624,15 @@ def make_front_bearing_hopper_plate() -> bd.Part:
 
 
 def make_separation_gate_blade() -> bd.Part:
-    """M3-adjustable 45-deg knife-edge 1-card separation gate with integrated front & rear
-    -X clamping ears (prints flat on its +X face -> Z=0, zero supports).
-    In local print coords: X=Y_world-REAR_BLOCK_Y+4.5 (length), Y=Z_world-(FEED_FLOOR_Z+0.6) (height),
-    Z=0 (X_world=GATE_X1-0.2) -> +Z points toward -X_world."""
+    """M3-adjustable 45-deg knife-edge 1-card separation gate (prints flat on Z=0)."""
     blade_t = GATE_X1 - GATE_X0 - 0.4
     y_start = REAR_BLOCK_Y - 4.0
     y_end = FRONT_PLATE_Y0 - 0.5
     blade_len = y_end - y_start
-    blade_h = 56.0
+    blade_h = 41.0
     z_base = FEED_FLOOR_Z + 0.6
     ear_z_local = (GATE_X1 - 0.2) - (GATE_CLAMP_X - 4.0)
     ear_y_local = GATE_CLAMP_Z - z_base
-
     gear_step_x = y_end - (FRONT_WALL_Y + 0.5)
     gear_step_y = 69.0 - z_base
 
@@ -669,7 +655,7 @@ def make_separation_gate_blade() -> bd.Part:
         bd.chamfer(bottom_edge, length=2.4)
 
         ear_depth_y = 6.0
-        ear_h = 16.0
+        ear_h = 15.0
         ex_front = 0.0
         ex_rear = y_end - (REAR_BLOCK_Y + 0.5 + ear_depth_y)
         for ex0 in (ex_front, ex_rear):
@@ -719,35 +705,9 @@ def make_hopper_weight_block() -> bd.Part:
     return part
 
 
-def make_ir_sensor_clip() -> bd.Part:
-    """Simple M3-bolted retention bracket for the FC-51 IR obstacle sensor."""
-    with bd.BuildPart() as bp:
-        with bd.BuildSketch(bd.Plane.XY):
-            bd.Rectangle(18.0, 26.0)
-        bd.extrude(amount=4.0)
-
-        with bd.BuildSketch(bd.Plane.XY.offset(4.0)):
-            with bd.Locations((0.0, 8.0)):
-                bd.Rectangle(18.0, 10.0)
-        bd.extrude(amount=4.0)
-
-        with bd.BuildSketch(bd.Plane.XY.offset(-1.0)):
-            with bd.Locations((0.0, -7.0)):
-                bd.Circle(1.7)
-        bd.extrude(amount=10.0, mode=bd.Mode.SUBTRACT)
-
-    bb = bp.part.bounding_box()
-    aligned = bd.Location((-bb.min.X, -bb.min.Y, -bb.min.Z)) * bp.part
-    part = bd.Part(aligned.wrapped)
-    part.label = "ir_sensor_clip"
-    part.color = "#ee5253"
-    part.material = PLA_FDM
-    return part
-
-
 @model
 def auto_feeder_chassis():
-    """Plate 1: Monolithic stand + feeder chassis (print lying on Y=0 spine)."""
+    """Plate 1: Monolithic lightweight stand + feeder chassis (lying on Y=0 spine)."""
     shape = make_auto_feeder_chassis()
     bb = shape.bounding_box().size
     assert bb.X <= 180.0 and bb.Y <= 180.0 and bb.Z <= 180.0, f"Exceeds A1 mini bed: {bb}"
@@ -765,13 +725,12 @@ def auto_feeder_chassis_upright():
 
 @model
 def auto_feeder_mech_kit():
-    """Plate 2: Complete mechanical kit (rollers + gears + front plate + gate + weight + IR clip)."""
+    """Plate 2: Complete 5-part mechanical kit (0 supports, fits 1 single A1 mini plate)."""
     exit_r = make_exit_pull_roller()
     feed_r = make_feed_cam_roller()
     front_p = make_front_bearing_hopper_plate()
     gate = make_separation_gate_blade()
     weight = make_hopper_weight_block()
-    ir_clip = make_ir_sensor_clip()
 
     p_front = bd.Location((0.0, 0.0, 0.0)) * front_p
     p_front.label = "front_bearing_hopper_plate"
@@ -779,19 +738,16 @@ def auto_feeder_mech_kit():
     p_weight = bd.Location((104.0, 0.0, 0.0)) * weight
     p_weight.label = "hopper_weight_block"
 
-    p_gate = bd.Location((0.0, 108.0, 0.0)) * gate
+    p_gate = bd.Location((0.0, 92.0, 0.0)) * gate
     p_gate.label = "separation_gate_blade"
 
-    p_feed = bd.Location((146.0, 118.0, 0.0)) * feed_r
+    p_feed = bd.Location((142.0, 114.0, 0.0)) * feed_r
     p_feed.label = "feed_cam_roller_27t"
 
-    p_exit = bd.Location((146.0, 158.0, 0.0)) * exit_r
+    p_exit = bd.Location((142.0, 154.0, 0.0)) * exit_r
     p_exit.label = "exit_pull_roller_15t"
 
-    p_clip = bd.Location((108.0, 144.0, 0.0)) * ir_clip
-    p_clip.label = "ir_sensor_clip"
-
-    kit = bd.Compound(children=[p_front, p_weight, p_gate, p_feed, p_exit, p_clip])
+    kit = bd.Compound(children=[p_front, p_weight, p_gate, p_feed, p_exit])
     bb = kit.bounding_box().size
     assert bb.X <= 180.0 and bb.Y <= 180.0 and bb.Z <= 180.0, f"Plate 2 exceeds A1 mini bed: {bb}"
     return kit
@@ -799,8 +755,7 @@ def auto_feeder_mech_kit():
 
 @model
 def auto_feeder_full_assembly():
-    """Assembled real-world fit check with cased iPhone Pro Max, MG90S 360 servo,
-    both meshed rollers, front plate, separation gate, input stack (120 cards), and scanned stack (100 cards)."""
+    """Assembled real-world fit check across all 10 parts (0 interference)."""
     chassis = _build_chassis_upright()
     chassis.label = "chassis"
     chassis.color = "#2f3640"
@@ -869,7 +824,7 @@ def auto_feeder_full_assembly():
             (
                 (HOPPER_X0 + HOPPER_X1) / 2.0 - 30.5,
                 REAR_BLOCK_Y + CARD_ZONE_D / 2.0 - 42.5,
-                FEED_FLOOR_Z + 37.5,
+                FEED_FLOOR_Z + 33.5,
             )
         )
         * weight
@@ -877,12 +832,12 @@ def auto_feeder_full_assembly():
     weight_placed.label = "hopper_weight_block"
     weight_placed.color = "#8395a7"
 
-    input_stack = bd.Box(63.0, 88.0, 36.0)
+    input_stack = bd.Box(63.0, 88.0, 32.0)
     input_stack = (
-        bd.Location(((HOPPER_X0 + HOPPER_X1) / 2.0, REAR_BLOCK_Y + CARD_ZONE_D / 2.0, FEED_FLOOR_Z + 18.5))
+        bd.Location(((HOPPER_X0 + HOPPER_X1) / 2.0, REAR_BLOCK_Y + CARD_ZONE_D / 2.0, FEED_FLOOR_Z + 16.5))
         * input_stack
     )
-    input_stack.label = "virtual_120_input_cards"
+    input_stack.label = "virtual_105_input_cards"
     input_stack.color = "#1dd1a1"
 
     scanned_stack = bd.Box(63.0, 88.0, 30.0)
