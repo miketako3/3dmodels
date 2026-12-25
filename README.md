@@ -3,6 +3,7 @@
 Personal collection of parametric 3D-printable models (primarily designed for **Bambu Lab A1 mini**, 180 × 180 × 180 mm).
 
 - **Interactive 3D Viewer (GitHub Pages)**: https://miketako3.github.io/3dmodels/
+- **Web Auto-Scanner (Browser Motion-Burst + ESP32 Web Serial)**: https://miketako3.github.io/3dmodels/scanner.html *(generic local capture / pluggable local webhook — no proprietary recognition code included)*
 
 Every model is verified with automated cross-section audits, **0-error / 0-warning** FDM DFM checks (unless explicitly noted), and virtual real-item fit interference checks. Ready-to-print `.gcode.3mf` slices are attached to GitHub Releases.
 
